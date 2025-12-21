@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  publicId    String   @unique @default(uuid()) // Shareable UUID
+  title       String
+  description String?
+  dateTime    DateTime
+  location    String?
+  hostId      String   // Clerk user ID
+  requireAuth Boolean  @default(false) // Future use
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  items Item[]
+  rsvps Rsvp[]
+}
+
+model Item {
+  id             String      @id @default(cuid())
+  eventId        String
+  name           String
+  category       String?     // "Drinks", "Mains", "Sides", "Desserts", etc.
+  quantityNeeded Int         @default(1)
+  createdAt      DateTime    @default(now())
+
+  event  Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  claims ItemClaim[]
+}
+
+model ItemClaim {
+  id        String   @id @default(cuid())
+  itemId    String
+  guestName String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+model Rsvp {
+  id         String     @id @default(cuid())
+  eventId    String
+  guestName  String
+  status     RsvpStatus
+  guestCount Int        @default(1) // "I'm bringing +2"
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, guestName]) // One RSVP per name per event
+}
+
+enum RsvpStatus {
+  YES
+  NO
+  MAYBE
+}

@@ -1,3 +1,16 @@
+To Run the App:
+
+  # 1. Start local Prisma database
+  npx prisma dev
+
+  # 2. Run migrations (in another terminal)
+  npx prisma migrate dev --name init
+
+  # 3. Configure Clerk keys in .env
+
+  # 4. Start development server
+  pnpm dev
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
