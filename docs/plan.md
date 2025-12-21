@@ -288,8 +288,15 @@ src/
 
 9. Install shadcn components
    ```bash
-   pnpm dlx shadcn@latest add button card input label textarea select dialog badge
+   pnpm dlx shadcn@latest add button card input label textarea select dialog badge skeleton toast
    ```
+
+10. Set up design system CSS variables
+    - Update `src/app/globals.css` with custom CSS variables from `docs/DESIGN_SYSTEM.md`
+    - Add semantic colors for RSVP status (`--status-confirmed`, `--status-declined`, `--status-tentative`)
+    - Add semantic colors for item claiming (`--claim-available`, `--claim-partial`, `--claim-complete`)
+    - Configure both light and dark mode variables
+    - Verify color contrast meets WCAG AA standards
 
 ---
 

@@ -6,6 +6,29 @@ This is an **Event Coordinator** web application built with Next.js. It allows h
 
 **Read `docs/plan.md` for the full implementation plan, database schema, and detailed specifications.**
 
+**Read `docs/DESIGN_SYSTEM.md` for colors, typography, spacing, and component patterns.**
+
+---
+
+## Design Principles
+
+This app is for **friends and family gatherings**—not enterprise software. The design should feel:
+
+1. **Warm & Inviting** – Violet/indigo primary (social, not corporate blue)
+2. **Scannable** – Easy to digest at a glance, especially on mobile
+3. **Celebratory** – Success states should feel like small celebrations
+4. **Uncluttered** – Generous whitespace, clarity over density
+5. **Accessible** – WCAG AA compliant, 44px touch targets
+
+### Key Visual Patterns
+
+- **RSVP Status Colors**: Green (confirmed), Amber (maybe), Rose (declined)
+- **Item Claim Progress**: Visual progress bar showing X of Y claimed
+- **Guest Avatars**: Colored initials derived from guest name
+- **Empty States**: Friendly illustrations with clear calls-to-action
+
+See `docs/DESIGN_SYSTEM.md` for complete color variables, typography scale, and component patterns.
+
 ---
 
 ## Tech Stack
