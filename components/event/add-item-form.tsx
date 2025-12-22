@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,33 +14,38 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface AddItemFormProps {
   eventId: string;
 }
 
-const CATEGORIES = [
-  "Appetizers",
-  "Mains",
-  "Sides",
-  "Desserts",
-  "Drinks",
-  "Supplies",
-  "Other",
-];
-
 export function AddItemForm({ eventId }: AddItemFormProps) {
   const router = useRouter();
+  const t = useTranslations("Event.items.form");
+  const tCategory = useTranslations("ItemCategory");
+
   const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [quantity, setQuantity] = useState(1);
 
+  // Category keys for translation
+  const CATEGORY_KEYS = [
+    "appetizers",
+    "mains",
+    "sides",
+    "desserts",
+    "drinks",
+    "supplies",
+    "other",
+  ] as const;
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Item name is required");
+      toast.error(t("nameRequired"));
       return;
     }
 
@@ -62,8 +67,8 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
         throw new Error(error.error || "Failed to add item");
       }
 
-      toast.success("Item added!", {
-        description: `${name} has been added to the list.`,
+      toast.success(t("success"), {
+        description: t("successDescription", { name }),
       });
 
       // Reset form
@@ -72,8 +77,9 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
       setQuantity(1);
       router.refresh();
     } catch (error) {
-      toast.error("Failed to add item", {
-        description: error instanceof Error ? error.message : "Please try again.",
+      toast.error(t("error"), {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
       });
     } finally {
       setIsLoading(false);
@@ -84,10 +90,10 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-[1fr_auto_auto]">
         <div className="space-y-2">
-          <Label htmlFor="item-name">Item Name</Label>
+          <Label htmlFor="item-name">{t("name")}</Label>
           <Input
             id="item-name"
-            placeholder="e.g., Potato Salad"
+            placeholder={t("namePlaceholder")}
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isLoading}
@@ -95,15 +101,19 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="item-category">Category</Label>
-          <Select value={category} onValueChange={setCategory} disabled={isLoading}>
+          <Label htmlFor="item-category">{t("category")}</Label>
+          <Select
+            value={category}
+            onValueChange={setCategory}
+            disabled={isLoading}
+          >
             <SelectTrigger id="item-category" className="w-[140px]">
-              <SelectValue placeholder="Optional" />
+              <SelectValue placeholder={t("categoryOptional")} />
             </SelectTrigger>
             <SelectContent>
-              {CATEGORIES.map((cat) => (
-                <SelectItem key={cat} value={cat}>
-                  {cat}
+              {CATEGORY_KEYS.map((key) => (
+                <SelectItem key={key} value={tCategory(key)}>
+                  {tCategory(key)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -111,7 +121,7 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="item-quantity">Qty Needed</Label>
+          <Label htmlFor="item-quantity">{t("quantity")}</Label>
           <Input
             id="item-quantity"
             type="number"
@@ -131,7 +141,7 @@ export function AddItemForm({ eventId }: AddItemFormProps) {
         ) : (
           <Plus className="mr-2 h-4 w-4" />
         )}
-        Add Item
+        {t("submit")}
       </Button>
     </form>
   );

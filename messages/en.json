@@ -1,0 +1,303 @@
+{
+  "Common": {
+    "appName": "Event Coordinator",
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "back": "Back",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied!",
+    "search": "Search",
+    "sortBy": "Sort by"
+  },
+  "Navigation": {
+    "dashboard": "Dashboard",
+    "myEvents": "My Events",
+    "newEvent": "New Event",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "getStarted": "Get Started"
+  },
+  "Landing": {
+    "hero": {
+      "title": "Simplify your gatherings",
+      "subtitle": "Plan events your guests will actually remember",
+      "description": "Create beautiful event pages, collect RSVPs, and coordinate who brings what—all without the chaos of group chats.",
+      "cta": "Start planning free",
+      "signIn": "I have an account"
+    },
+    "features": {
+      "title": "Everything you need for memorable gatherings",
+      "subtitle": "From dinner parties to potlucks, make coordination effortless",
+      "share": {
+        "title": "Share with one link",
+        "description": "Create your event and share a beautiful public page. Guests don't need to sign up—just click and RSVP."
+      },
+      "rsvp": {
+        "title": "See who's coming",
+        "description": "Track RSVPs in real-time. Know exactly who's confirmed, who's a maybe, and plan accordingly."
+      },
+      "potluck": {
+        "title": "Coordinate potluck items",
+        "description": "No more \"who's bringing what?\" Add items to your list and let guests claim what they'll bring."
+      }
+    },
+    "testimonial": {
+      "quote": "Finally, no more endless group chat threads about who's bringing what. This is exactly what we needed.",
+      "attribution": "Perfect for dinner parties, potlucks, birthdays, and any gathering with friends & family"
+    },
+    "cta": {
+      "title": "Ready to plan your next gathering?",
+      "description": "Create your first event in minutes. It's free and takes less time than writing a group message.",
+      "button": "Create your first event"
+    },
+    "footer": {
+      "tagline": "Made for friends & family gatherings"
+    }
+  },
+  "Dashboard": {
+    "title": "My Events",
+    "subtitle": "Create and manage your events",
+    "empty": {
+      "title": "No events yet",
+      "description": "Create your first event and start inviting guests.",
+      "cta": "Create Event"
+    },
+    "search": {
+      "placeholder": "Search events..."
+    },
+    "sort": {
+      "dateUpcoming": "Date (Upcoming)",
+      "dateRecent": "Date (Recent)",
+      "name": "Name"
+    },
+    "sections": {
+      "upcoming": "Upcoming Events",
+      "past": "Past Events"
+    },
+    "noResults": {
+      "title": "No events found",
+      "description": "Try adjusting your search terms."
+    }
+  },
+  "Event": {
+    "create": {
+      "title": "Create New Event",
+      "description": "Set up your event details. You can add items for guests to bring after creating.",
+      "success": "Event created!",
+      "successDescription": "Your event is ready. Share the link with your guests."
+    },
+    "edit": {
+      "title": "Edit Event",
+      "description": "Update your event details",
+      "success": "Event updated!",
+      "successDescription": "Your changes have been saved."
+    },
+    "form": {
+      "title": "Event Title",
+      "titlePlaceholder": "e.g., Sarah's Birthday Dinner",
+      "description": "Description",
+      "descriptionPlaceholder": "Tell your guests what this event is about...",
+      "descriptionHint": "Optional. Add any details your guests should know.",
+      "dateTime": "Date & Time",
+      "dateTimePlaceholder": "Pick a date and time",
+      "location": "Location",
+      "locationPlaceholder": "e.g., 123 Main St, City",
+      "locationHint": "Optional. Add an address or location name.",
+      "saveChanges": "Save Changes",
+      "createEvent": "Create Event"
+    },
+    "detail": {
+      "description": "Description",
+      "items": {
+        "title": "What to Bring",
+        "description": "Add items for guests to claim. They'll see this list and can volunteer to bring things."
+      },
+      "guests": {
+        "title": "Guest List",
+        "description": "See who's coming to your event"
+      }
+    },
+    "share": {
+      "title": "Share this event",
+      "description": "Send this link to your guests",
+      "copyButton": "Copy Share Link",
+      "copied": "Copied!",
+      "copySuccess": "Link copied!",
+      "copySuccessDescription": "The event link is now in your clipboard.",
+      "copyError": "Failed to copy",
+      "copyErrorDescription": "Please copy the link manually."
+    },
+    "items": {
+      "title": "Items to bring",
+      "add": "Add Item",
+      "empty": {
+        "title": "No items added yet",
+        "description": "Add items for guests to claim"
+      },
+      "uncategorized": "Uncategorized",
+      "allSet": "All set!",
+      "claimed": "{claimed} of {total} claimed",
+      "remaining": "{count} remaining",
+      "stillNeeded": "{count} still needed",
+      "form": {
+        "name": "Item Name",
+        "namePlaceholder": "e.g., Potato Salad",
+        "category": "Category",
+        "categoryOptional": "Optional",
+        "quantity": "Qty Needed",
+        "submit": "Add Item",
+        "nameRequired": "Item name is required",
+        "success": "Item added!",
+        "successDescription": "{name} has been added to the list.",
+        "error": "Failed to add item"
+      }
+    },
+    "delete": {
+      "title": "Delete event",
+      "confirm": "Are you sure you want to delete this event? This action cannot be undone.",
+      "success": "Event deleted"
+    },
+    "status": {
+      "past": "Past event",
+      "today": "Today!",
+      "tomorrow": "Tomorrow",
+      "inDays": "In {count} days"
+    },
+    "card": {
+      "guests": "{count, plural, =0 {No guests} =1 {1 guest} other {# guests}}",
+      "rsvps": "{count, plural, =0 {No RSVPs} =1 {1 RSVP} other {# RSVPs}}",
+      "viewDetails": "View Details"
+    }
+  },
+  "Guest": {
+    "event": {
+      "hostedBy": "Hosted by {name}",
+      "passed": "This event has passed"
+    },
+    "sharePrompt": "Share your event link to start collecting responses",
+    "plusGuests": "+{count} guests",
+    "rsvp": {
+      "title": "RSVP",
+      "description": "Let the host know if you can make it",
+      "yourName": "Your Name",
+      "namePlaceholder": "Enter your name",
+      "nameRequired": "Please enter your name",
+      "status": "Will you attend?",
+      "yes": "Yes, I'll be there!",
+      "no": "Can't make it",
+      "maybe": "Maybe",
+      "guestCount": "How many guests? (including you)",
+      "submit": "Submit RSVP",
+      "update": "Update RSVP",
+      "success": "RSVP submitted!",
+      "successYes": "We're excited to see you there!",
+      "successMaybe": "We hope you can make it!",
+      "successNo": "Thanks for letting us know.",
+      "successNote": "You can update your response anytime by submitting again.",
+      "error": "Failed to submit RSVP"
+    },
+    "claim": {
+      "title": "I'll bring this",
+      "dialogTitle": "Claim \"{itemName}\"",
+      "dialogDescription": "Let everyone know you'll bring this item.",
+      "remaining": "{count} still needed.",
+      "yourName": "Your Name",
+      "noGuests": "No attending guests yet. Please RSVP first before claiming items.",
+      "selectName": "Select your name",
+      "selectNameError": "Please select your name",
+      "existingClaims": "{name} is already bringing:",
+      "quantity": "How many?",
+      "maxQuantity": "Max: {count}",
+      "quantityError": "Only {count} remaining",
+      "submit": "Claim Item",
+      "success": "Item claimed!",
+      "successDescription": "You're bringing {quantity} {itemName}. Thank you!",
+      "error": "Failed to claim item",
+      "unclaim": "Remove claim"
+    },
+    "guestList": {
+      "title": "Who's Coming",
+      "empty": "No RSVPs yet",
+      "beFirst": "Be the first to RSVP!",
+      "totalAttending": "{count, plural, =0 {No one attending yet} =1 {1 person attending} other {# people attending}}",
+      "guestsConfirmed": "{count, plural, =1 {1 guest confirmed} other {# guests confirmed}}",
+      "attending": "{count} attending",
+      "maybe": "{count} maybe",
+      "declined": "{count} declined",
+      "plusGuests": "+{count}",
+      "sections": {
+        "confirmed": "Confirmed ({count})",
+        "maybe": "Maybe ({count})",
+        "declined": "Declined ({count})"
+      }
+    },
+    "items": {
+      "title": "What to Bring",
+      "description": "Volunteer to bring something! Click to claim an item.",
+      "empty": {
+        "title": "No items to bring yet",
+        "description": "The host hasn't added any items"
+      }
+    }
+  },
+  "Rsvp": {
+    "status": {
+      "yes": "Going",
+      "no": "Not going",
+      "maybe": "Maybe"
+    }
+  },
+  "ItemCategory": {
+    "appetizers": "Appetizers",
+    "mains": "Mains",
+    "sides": "Sides",
+    "desserts": "Desserts",
+    "drinks": "Drinks",
+    "supplies": "Supplies",
+    "other": "Other"
+  },
+  "DeleteGuest": {
+    "title": "Delete Guest",
+    "confirm": "Are you sure you want to remove {name} from this event?",
+    "hasClaims": "This guest has claimed items",
+    "claimsWarning": "The following claims will be removed:",
+    "cancel": "Cancel",
+    "delete": "Delete {name}",
+    "success": "{name} removed",
+    "successWithClaims": "Removed claims: {claims}",
+    "error": "Failed to delete guest"
+  },
+  "DeleteItem": {
+    "success": "Item removed",
+    "error": "Failed to delete item",
+    "ariaLabel": "Delete item"
+  },
+  "Errors": {
+    "notFound": "Page not found",
+    "unauthorized": "You must be signed in to view this page",
+    "eventNotFound": "Event not found",
+    "generic": "Something went wrong. Please try again."
+  },
+  "Metadata": {
+    "home": {
+      "title": "Event Coordinator - Simple Event Planning",
+      "description": "Coordinate events, RSVPs, and what to bring - all in one place"
+    },
+    "dashboard": {
+      "title": "Dashboard | Event Coordinator"
+    },
+    "newEvent": {
+      "title": "Create Event | Event Coordinator"
+    },
+    "editEvent": {
+      "title": "Edit Event | Event Coordinator"
+    },
+    "eventDetail": {
+      "title": "{eventName} | Event Coordinator"
+    }
+  }
+}

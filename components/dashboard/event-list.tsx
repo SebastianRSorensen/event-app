@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/select";
 import { EventCard } from "./event-card";
 import { EmptyState } from "@/components/shared/empty-state";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import type { EventWithRsvps } from "@/types";
 
 interface EventListProps {
@@ -23,6 +24,9 @@ interface EventListProps {
 type SortOption = "date-asc" | "date-desc" | "name";
 
 export function EventList({ events }: EventListProps) {
+  const t = useTranslations("Dashboard");
+  const tNav = useTranslations("Navigation");
+
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<SortOption>("date-asc");
 
@@ -43,9 +47,13 @@ export function EventList({ events }: EventListProps) {
     return [...filtered].sort((a, b) => {
       switch (sort) {
         case "date-asc":
-          return new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime();
+          return (
+            new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime()
+          );
         case "date-desc":
-          return new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime();
+          return (
+            new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime()
+          );
         case "name":
           return a.title.localeCompare(b.title);
         default:
@@ -67,13 +75,13 @@ export function EventList({ events }: EventListProps) {
     return (
       <EmptyState
         icon={<CalendarPlus className="h-6 w-6 text-muted-foreground" />}
-        title="No events yet"
-        description="Create your first event and start inviting guests."
+        title={t("empty.title")}
+        description={t("empty.description")}
         action={
           <Button asChild>
             <Link href="/events/new">
               <CalendarPlus className="h-4 w-4 mr-2" />
-              Create Event
+              {t("empty.cta")}
             </Link>
           </Button>
         }
@@ -88,7 +96,7 @@ export function EventList({ events }: EventListProps) {
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search events..."
+            placeholder={t("search.placeholder")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9"
@@ -97,19 +105,19 @@ export function EventList({ events }: EventListProps) {
         <div className="flex items-center gap-3">
           <Select value={sort} onValueChange={(v) => setSort(v as SortOption)}>
             <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Sort by" />
+              <SelectValue placeholder={t("sort.dateUpcoming")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="date-asc">Date (Upcoming)</SelectItem>
-              <SelectItem value="date-desc">Date (Recent)</SelectItem>
-              <SelectItem value="name">Name</SelectItem>
+              <SelectItem value="date-asc">{t("sort.dateUpcoming")}</SelectItem>
+              <SelectItem value="date-desc">{t("sort.dateRecent")}</SelectItem>
+              <SelectItem value="name">{t("sort.name")}</SelectItem>
             </SelectContent>
           </Select>
           <Button asChild>
             <Link href="/events/new">
               <CalendarPlus className="h-4 w-4 mr-2" />
-              <span className="hidden sm:inline">Create Event</span>
-              <span className="sm:hidden">New</span>
+              <span className="hidden sm:inline">{t("empty.cta")}</span>
+              <span className="sm:hidden">{tNav("newEvent")}</span>
             </Link>
           </Button>
         </div>
@@ -118,8 +126,8 @@ export function EventList({ events }: EventListProps) {
       {filteredAndSortedEvents.length === 0 ? (
         <EmptyState
           icon={<Search className="h-6 w-6 text-muted-foreground" />}
-          title="No events found"
-          description="Try adjusting your search terms."
+          title={t("noResults.title")}
+          description={t("noResults.description")}
           className="py-8"
         />
       ) : (
@@ -127,7 +135,9 @@ export function EventList({ events }: EventListProps) {
           {/* Upcoming Events */}
           {upcomingEvents.length > 0 && (
             <section>
-              <h2 className="text-lg font-semibold mb-4">Upcoming Events</h2>
+              <h2 className="text-lg font-semibold mb-4">
+                {t("sections.upcoming")}
+              </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {upcomingEvents.map((event) => (
                   <EventCard key={event.id} event={event} />
@@ -140,7 +150,7 @@ export function EventList({ events }: EventListProps) {
           {pastEvents.length > 0 && (
             <section>
               <h2 className="text-lg font-semibold mb-4 text-muted-foreground">
-                Past Events
+                {t("sections.past")}
               </h2>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {pastEvents.map((event) => (

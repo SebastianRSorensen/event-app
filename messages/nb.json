@@ -1,0 +1,303 @@
+{
+  "Common": {
+    "appName": "Arrangementskoordinator",
+    "loading": "Laster...",
+    "error": "Noe gikk galt",
+    "save": "Lagre",
+    "cancel": "Avbryt",
+    "delete": "Slett",
+    "edit": "Rediger",
+    "back": "Tilbake",
+    "copyLink": "Kopier lenke",
+    "linkCopied": "Lenke kopiert!",
+    "search": "Søk",
+    "sortBy": "Sorter etter"
+  },
+  "Navigation": {
+    "dashboard": "Oversikt",
+    "myEvents": "Mine arrangementer",
+    "newEvent": "Nytt arrangement",
+    "signIn": "Logg inn",
+    "signOut": "Logg ut",
+    "getStarted": "Kom i gang"
+  },
+  "Landing": {
+    "hero": {
+      "title": "Forenkle sammenkomstene dine",
+      "subtitle": "Planlegg arrangementer gjestene faktisk husker",
+      "description": "Lag vakre arrangementssider, samle inn svar og koordiner hvem som tar med hva — uten kaos i gruppechatten.",
+      "cta": "Start planlegging gratis",
+      "signIn": "Jeg har en konto"
+    },
+    "features": {
+      "title": "Alt du trenger for minneverdige sammenkomster",
+      "subtitle": "Fra middagsselskaper til potlucks, gjør koordinering enkelt",
+      "share": {
+        "title": "Del med én lenke",
+        "description": "Lag arrangementet og del en vakker offentlig side. Gjester trenger ikke registrere seg — bare klikk og svar."
+      },
+      "rsvp": {
+        "title": "Se hvem som kommer",
+        "description": "Følg med på svar i sanntid. Vit nøyaktig hvem som har bekreftet, hvem som kanskje kommer, og planlegg deretter."
+      },
+      "potluck": {
+        "title": "Koordiner hva folk tar med",
+        "description": "Ikke mer \"hvem tar med hva?\" Legg til ting på listen og la gjestene reservere det de vil ta med."
+      }
+    },
+    "testimonial": {
+      "quote": "Endelig, ikke mer uendelige gruppechat-tråder om hvem som tar med hva. Dette er akkurat det vi trengte.",
+      "attribution": "Perfekt for middagsselskaper, potlucks, bursdager og alle sammenkomster med venner og familie"
+    },
+    "cta": {
+      "title": "Klar til å planlegge din neste sammenkomst?",
+      "description": "Lag ditt første arrangement på noen minutter. Det er gratis og tar kortere tid enn å skrive en gruppemelding.",
+      "button": "Lag ditt første arrangement"
+    },
+    "footer": {
+      "tagline": "Laget for sammenkomster med venner og familie"
+    }
+  },
+  "Dashboard": {
+    "title": "Mine arrangementer",
+    "subtitle": "Opprett og administrer arrangementene dine",
+    "empty": {
+      "title": "Ingen arrangementer ennå",
+      "description": "Opprett ditt første arrangement og begynn å invitere gjester.",
+      "cta": "Opprett arrangement"
+    },
+    "search": {
+      "placeholder": "Søk i arrangementer..."
+    },
+    "sort": {
+      "dateUpcoming": "Dato (kommende)",
+      "dateRecent": "Dato (nylige)",
+      "name": "Navn"
+    },
+    "sections": {
+      "upcoming": "Kommende arrangementer",
+      "past": "Tidligere arrangementer"
+    },
+    "noResults": {
+      "title": "Ingen arrangementer funnet",
+      "description": "Prøv å justere søkeordene."
+    }
+  },
+  "Event": {
+    "create": {
+      "title": "Opprett nytt arrangement",
+      "description": "Sett opp arrangementsdetaljer. Du kan legge til ting gjestene skal ta med etterpå.",
+      "success": "Arrangement opprettet!",
+      "successDescription": "Arrangementet er klart. Del lenken med gjestene dine."
+    },
+    "edit": {
+      "title": "Rediger arrangement",
+      "description": "Oppdater arrangementsdetaljer",
+      "success": "Arrangement oppdatert!",
+      "successDescription": "Endringene er lagret."
+    },
+    "form": {
+      "title": "Arrangementsnavn",
+      "titlePlaceholder": "f.eks. Saras bursdagsmiddag",
+      "description": "Beskrivelse",
+      "descriptionPlaceholder": "Fortell gjestene hva arrangementet handler om...",
+      "descriptionHint": "Valgfritt. Legg til detaljer gjestene bør vite.",
+      "dateTime": "Dato og tid",
+      "dateTimePlaceholder": "Velg dato og tid",
+      "location": "Sted",
+      "locationPlaceholder": "f.eks. Storgata 1, Oslo",
+      "locationHint": "Valgfritt. Legg til en adresse eller stedsnavn.",
+      "saveChanges": "Lagre endringer",
+      "createEvent": "Opprett arrangement"
+    },
+    "detail": {
+      "description": "Beskrivelse",
+      "items": {
+        "title": "Hva skal tas med",
+        "description": "Legg til ting gjestene kan reservere. De ser denne listen og kan melde seg til å ta med noe."
+      },
+      "guests": {
+        "title": "Gjesteliste",
+        "description": "Se hvem som kommer til arrangementet"
+      }
+    },
+    "share": {
+      "title": "Del dette arrangementet",
+      "description": "Send denne lenken til gjestene dine",
+      "copyButton": "Kopier delingslenke",
+      "copied": "Kopiert!",
+      "copySuccess": "Lenke kopiert!",
+      "copySuccessDescription": "Arrangementslenken er nå i utklippstavlen.",
+      "copyError": "Kunne ikke kopiere",
+      "copyErrorDescription": "Vennligst kopier lenken manuelt."
+    },
+    "items": {
+      "title": "Ting å ta med",
+      "add": "Legg til",
+      "empty": {
+        "title": "Ingen ting lagt til ennå",
+        "description": "Legg til ting gjestene kan reservere"
+      },
+      "uncategorized": "Ukategorisert",
+      "allSet": "Alt i orden!",
+      "claimed": "{claimed} av {total} reservert",
+      "remaining": "{count} gjenstår",
+      "stillNeeded": "{count} trengs fortsatt",
+      "form": {
+        "name": "Navn på ting",
+        "namePlaceholder": "f.eks. Potetsalat",
+        "category": "Kategori",
+        "categoryOptional": "Valgfritt",
+        "quantity": "Antall trengs",
+        "submit": "Legg til",
+        "nameRequired": "Navn på ting er påkrevd",
+        "success": "Ting lagt til!",
+        "successDescription": "{name} er lagt til i listen.",
+        "error": "Kunne ikke legge til"
+      }
+    },
+    "delete": {
+      "title": "Slett arrangement",
+      "confirm": "Er du sikker på at du vil slette dette arrangementet? Denne handlingen kan ikke angres.",
+      "success": "Arrangement slettet"
+    },
+    "status": {
+      "past": "Tidligere arrangement",
+      "today": "I dag!",
+      "tomorrow": "I morgen",
+      "inDays": "Om {count} dager"
+    },
+    "card": {
+      "guests": "{count, plural, =0 {Ingen gjester} =1 {1 gjest} other {# gjester}}",
+      "rsvps": "{count, plural, =0 {Ingen svar} =1 {1 svar} other {# svar}}",
+      "viewDetails": "Se detaljer"
+    }
+  },
+  "Guest": {
+    "event": {
+      "hostedBy": "Arrangert av {name}",
+      "passed": "Dette arrangementet har passert"
+    },
+    "sharePrompt": "Del arrangementslenken for å begynne å samle svar",
+    "plusGuests": "+{count} gjester",
+    "rsvp": {
+      "title": "Svar på invitasjon",
+      "description": "Gi beskjed om du kan komme",
+      "yourName": "Ditt navn",
+      "namePlaceholder": "Skriv inn navnet ditt",
+      "nameRequired": "Vennligst skriv inn navnet ditt",
+      "status": "Kommer du?",
+      "yes": "Ja, jeg kommer!",
+      "no": "Kan ikke komme",
+      "maybe": "Kanskje",
+      "guestCount": "Hvor mange gjester? (inkludert deg)",
+      "submit": "Send svar",
+      "update": "Oppdater svar",
+      "success": "Svar sendt!",
+      "successYes": "Vi gleder oss til å se deg!",
+      "successMaybe": "Vi håper du kan komme!",
+      "successNo": "Takk for at du ga beskjed.",
+      "successNote": "Du kan oppdatere svaret når som helst ved å sende inn på nytt.",
+      "error": "Kunne ikke sende svar"
+    },
+    "claim": {
+      "title": "Jeg tar med dette",
+      "dialogTitle": "Reserver \"{itemName}\"",
+      "dialogDescription": "La alle vite at du tar med denne tingen.",
+      "remaining": "{count} trengs fortsatt.",
+      "yourName": "Ditt navn",
+      "noGuests": "Ingen gjester har svart ennå. Vennligst svar på invitasjonen før du reserverer.",
+      "selectName": "Velg navnet ditt",
+      "selectNameError": "Vennligst velg navnet ditt",
+      "existingClaims": "{name} tar allerede med:",
+      "quantity": "Hvor mange?",
+      "maxQuantity": "Maks: {count}",
+      "quantityError": "Bare {count} gjenstår",
+      "submit": "Reserver",
+      "success": "Reservert!",
+      "successDescription": "Du tar med {quantity} {itemName}. Takk!",
+      "error": "Kunne ikke reservere",
+      "unclaim": "Fjern reservasjon"
+    },
+    "guestList": {
+      "title": "Hvem kommer",
+      "empty": "Ingen svar ennå",
+      "beFirst": "Bli den første til å svare!",
+      "totalAttending": "{count, plural, =0 {Ingen kommer ennå} =1 {1 person kommer} other {# personer kommer}}",
+      "guestsConfirmed": "{count, plural, =1 {1 gjest bekreftet} other {# gjester bekreftet}}",
+      "attending": "{count} kommer",
+      "maybe": "{count} kanskje",
+      "declined": "{count} kommer ikke",
+      "plusGuests": "+{count}",
+      "sections": {
+        "confirmed": "Bekreftet ({count})",
+        "maybe": "Kanskje ({count})",
+        "declined": "Kommer ikke ({count})"
+      }
+    },
+    "items": {
+      "title": "Hva skal tas med",
+      "description": "Meld deg til å ta med noe! Klikk for å reservere.",
+      "empty": {
+        "title": "Ingen ting å ta med ennå",
+        "description": "Verten har ikke lagt til noen ting"
+      }
+    }
+  },
+  "Rsvp": {
+    "status": {
+      "yes": "Kommer",
+      "no": "Kommer ikke",
+      "maybe": "Kanskje"
+    }
+  },
+  "ItemCategory": {
+    "appetizers": "Forretter",
+    "mains": "Hovedretter",
+    "sides": "Tilbehør",
+    "desserts": "Desserter",
+    "drinks": "Drikke",
+    "supplies": "Utstyr",
+    "other": "Annet"
+  },
+  "DeleteGuest": {
+    "title": "Slett gjest",
+    "confirm": "Er du sikker på at du vil fjerne {name} fra dette arrangementet?",
+    "hasClaims": "Denne gjesten har reservert ting",
+    "claimsWarning": "Følgende reservasjoner vil bli fjernet:",
+    "cancel": "Avbryt",
+    "delete": "Slett {name}",
+    "success": "{name} fjernet",
+    "successWithClaims": "Fjernede reservasjoner: {claims}",
+    "error": "Kunne ikke slette gjest"
+  },
+  "DeleteItem": {
+    "success": "Ting fjernet",
+    "error": "Kunne ikke slette",
+    "ariaLabel": "Slett ting"
+  },
+  "Errors": {
+    "notFound": "Siden ble ikke funnet",
+    "unauthorized": "Du må være logget inn for å se denne siden",
+    "eventNotFound": "Arrangement ikke funnet",
+    "generic": "Noe gikk galt. Vennligst prøv igjen."
+  },
+  "Metadata": {
+    "home": {
+      "title": "Arrangementskoordinator - Enkel arrangementsplanlegging",
+      "description": "Koordiner arrangementer, svar og hva folk tar med - alt på ett sted"
+    },
+    "dashboard": {
+      "title": "Oversikt | Arrangementskoordinator"
+    },
+    "newEvent": {
+      "title": "Opprett arrangement | Arrangementskoordinator"
+    },
+    "editEvent": {
+      "title": "Rediger arrangement | Arrangementskoordinator"
+    },
+    "eventDetail": {
+      "title": "{eventName} | Arrangementskoordinator"
+    }
+  }
+}

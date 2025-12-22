@@ -1,6 +1,9 @@
+"use client";
+
 import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { cn, getAvatarColor, getInitials, rsvpBadgeVariants, getRsvpLabel } from "@/lib/utils";
+import { cn, getAvatarColor, getInitials, rsvpBadgeVariants } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import type { Rsvp } from "@prisma/client";
 
 interface GuestListPublicProps {
@@ -14,6 +17,9 @@ interface GuestListPublicProps {
 }
 
 export function GuestListPublic({ rsvps, guestSummary }: GuestListPublicProps) {
+  const t = useTranslations("Guest.guestList");
+  const tRsvp = useTranslations("Rsvp.status");
+
   // Only show confirmed and maybe for privacy
   const visibleRsvps = rsvps.filter((r) => r.status === "YES" || r.status === "MAYBE");
 
@@ -26,14 +32,14 @@ export function GuestListPublic({ rsvps, guestSummary }: GuestListPublicProps) {
           className="bg-[hsl(var(--status-confirmed-muted))] text-[hsl(var(--status-confirmed-muted-foreground))]"
         >
           <Users className="h-3 w-3 mr-1" />
-          {guestSummary.totalGuests} attending
+          {t("attending", { count: guestSummary.totalGuests })}
         </Badge>
         {guestSummary.maybe > 0 && (
           <Badge
             variant="secondary"
             className="bg-[hsl(var(--status-tentative-muted))] text-[hsl(var(--status-tentative-muted-foreground))]"
           >
-            {guestSummary.maybe} maybe
+            {t("maybe", { count: guestSummary.maybe })}
           </Badge>
         )}
       </div>
@@ -57,7 +63,7 @@ export function GuestListPublic({ rsvps, guestSummary }: GuestListPublicProps) {
               <span className="text-sm font-medium">{rsvp.guestName}</span>
               {rsvp.guestCount > 1 && (
                 <span className="text-xs text-muted-foreground">
-                  +{rsvp.guestCount - 1}
+                  {t("plusGuests", { count: rsvp.guestCount - 1 })}
                 </span>
               )}
               {rsvp.status === "MAYBE" && (
@@ -65,7 +71,7 @@ export function GuestListPublic({ rsvps, guestSummary }: GuestListPublicProps) {
                   variant="outline"
                   className={cn("text-[10px] px-1.5 py-0 border", rsvpBadgeVariants.MAYBE)}
                 >
-                  {getRsvpLabel("MAYBE")}
+                  {tRsvp("maybe")}
                 </Badge>
               )}
             </div>
@@ -73,7 +79,7 @@ export function GuestListPublic({ rsvps, guestSummary }: GuestListPublicProps) {
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Be the first to RSVP!
+          {t("beFirst")}
         </p>
       )}
     </div>
