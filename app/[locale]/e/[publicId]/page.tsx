@@ -65,12 +65,15 @@ export default function GuestEventPage({ params }: GuestEventPageProps) {
   });
 
   // Calculate guest summary
+  // Only count guestCount for self-registered guests to avoid double-counting
+  // (guests registered by others are already included in registrant's guestCount)
   const confirmed = event.rsvps.filter((r) => r.status === "YES");
+  const selfRegisteredConfirmed = confirmed.filter((r) => !r.registeredBy);
   const guestSummary = {
     confirmed: confirmed.length,
     declined: event.rsvps.filter((r) => r.status === "NO").length,
     maybe: event.rsvps.filter((r) => r.status === "MAYBE").length,
-    totalGuests: confirmed.reduce((sum, r) => sum + r.guestCount, 0),
+    totalGuests: selfRegisteredConfirmed.reduce((sum, r) => sum + r.guestCount, 0),
   };
 
   const daysUntil = getDaysUntil(event.dateTime);

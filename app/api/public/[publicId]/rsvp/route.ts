@@ -25,8 +25,8 @@ export async function POST(request: Request, context: RouteContext) {
     const body = await request.json();
     const validated = rsvpSchema.parse(body);
 
-    // Upsert RSVP (update if same guest name exists, otherwise create)
-    const rsvp = await db.rsvp.upsert({
+    // Upsert primary guest RSVP (registeredBy = null means self-registered)
+    const primaryRsvp = await db.rsvp.upsert({
       where: {
         eventId_guestName: {
           eventId: event.id,
@@ -35,17 +35,54 @@ export async function POST(request: Request, context: RouteContext) {
       },
       update: {
         status: validated.status,
-        guestCount: validated.guestCount,
+        guestCount: 1 + (validated.additionalGuests?.length || 0),
+        registeredBy: null, // Primary guest is self-registered
       },
       create: {
         eventId: event.id,
         guestName: validated.guestName,
         status: validated.status,
-        guestCount: validated.guestCount,
+        guestCount: 1 + (validated.additionalGuests?.length || 0),
+        registeredBy: null, // Primary guest is self-registered
       },
     });
 
-    return NextResponse.json(rsvp, { status: 201 });
+    // Create individual RSVPs for additional guests (if any)
+    // Link them to the primary guest via registeredBy
+    const additionalRsvps = [];
+    if (validated.additionalGuests && validated.additionalGuests.length > 0) {
+      for (const additionalName of validated.additionalGuests) {
+        const trimmedName = additionalName.trim();
+        if (trimmedName) {
+          const rsvp = await db.rsvp.upsert({
+            where: {
+              eventId_guestName: {
+                eventId: event.id,
+                guestName: trimmedName,
+              },
+            },
+            update: {
+              status: validated.status,
+              guestCount: 1,
+              registeredBy: primaryRsvp.id, // Link to who registered them
+            },
+            create: {
+              eventId: event.id,
+              guestName: trimmedName,
+              status: validated.status,
+              guestCount: 1,
+              registeredBy: primaryRsvp.id, // Link to who registered them
+            },
+          });
+          additionalRsvps.push(rsvp);
+        }
+      }
+    }
+
+    return NextResponse.json(
+      { primary: primaryRsvp, additional: additionalRsvps },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Error creating/updating RSVP:", error);
 

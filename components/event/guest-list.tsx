@@ -18,6 +18,95 @@ interface GuestListProps {
   claimsByGuest?: Record<string, GuestClaimInfo[]>;
 }
 
+interface GuestGroup {
+  primary: Rsvp;
+  guests: Rsvp[];
+}
+
+// Group container styles mapped to avatar color names
+const groupContainerStyles: Record<
+  string,
+  { bg: string; ring: string; dot: string }
+> = {
+  violet: {
+    bg: "bg-violet-50 dark:bg-violet-950/20",
+    ring: "ring-violet-200 dark:ring-violet-800/30",
+    dot: "bg-violet-300 dark:bg-violet-600",
+  },
+  emerald: {
+    bg: "bg-emerald-50 dark:bg-emerald-950/20",
+    ring: "ring-emerald-200 dark:ring-emerald-800/30",
+    dot: "bg-emerald-300 dark:bg-emerald-600",
+  },
+  amber: {
+    bg: "bg-amber-50 dark:bg-amber-950/20",
+    ring: "ring-amber-200 dark:ring-amber-800/30",
+    dot: "bg-amber-300 dark:bg-amber-600",
+  },
+  rose: {
+    bg: "bg-rose-50 dark:bg-rose-950/20",
+    ring: "ring-rose-200 dark:ring-rose-800/30",
+    dot: "bg-rose-300 dark:bg-rose-600",
+  },
+  sky: {
+    bg: "bg-sky-50 dark:bg-sky-950/20",
+    ring: "ring-sky-200 dark:ring-sky-800/30",
+    dot: "bg-sky-300 dark:bg-sky-600",
+  },
+  fuchsia: {
+    bg: "bg-fuchsia-50 dark:bg-fuchsia-950/20",
+    ring: "ring-fuchsia-200 dark:ring-fuchsia-800/30",
+    dot: "bg-fuchsia-300 dark:bg-fuchsia-600",
+  },
+};
+
+function getGroupColorName(name: string): string {
+  const colors = ["violet", "emerald", "amber", "rose", "sky", "fuchsia"];
+  const index = name.charCodeAt(0) % colors.length;
+  return colors[index];
+}
+
+// Group RSVPs by their registrant
+function groupRsvps(
+  rsvps: Rsvp[],
+  allRsvps: Rsvp[]
+): { groups: GuestGroup[]; standalone: Rsvp[] } {
+  return rsvps.reduce<{ groups: GuestGroup[]; standalone: Rsvp[] }>(
+    (acc, rsvp) => {
+      // If this guest was registered by someone else, skip (will be added to their group)
+      if (rsvp.registeredBy) {
+        return acc;
+      }
+
+      // Find any guests registered by this person (may be in different status groups)
+      const registeredGuests = allRsvps.filter(
+        (r) => r.registeredBy === rsvp.id
+      );
+
+      if (registeredGuests.length > 0) {
+        // Only include guests that are in this status section
+        const guestsInSection = registeredGuests.filter((r) =>
+          rsvps.some((s) => s.id === r.id)
+        );
+        if (guestsInSection.length > 0) {
+          acc.groups.push({
+            primary: rsvp,
+            guests: guestsInSection,
+          });
+        } else {
+          // Primary has registered guests but none in this section
+          acc.standalone.push(rsvp);
+        }
+      } else {
+        acc.standalone.push(rsvp);
+      }
+
+      return acc;
+    },
+    { groups: [], standalone: [] }
+  );
+}
+
 export function GuestList({ rsvps, eventId, isHost = false, claimsByGuest = {} }: GuestListProps) {
   const t = useTranslations("Guest.guestList");
   const tRsvp = useTranslations("Rsvp.status");
@@ -38,8 +127,9 @@ export function GuestList({ rsvps, eventId, isHost = false, claimsByGuest = {} }
   const maybe = rsvps.filter((r) => r.status === "MAYBE");
   const declined = rsvps.filter((r) => r.status === "NO");
 
-  // Calculate totals
-  const totalConfirmedGuests = confirmed.reduce((sum, r) => sum + r.guestCount, 0);
+  // Calculate totals - only count guestCount for self-registered guests to avoid double-counting
+  const selfRegisteredConfirmed = confirmed.filter((r) => !r.registeredBy);
+  const totalConfirmedGuests = selfRegisteredConfirmed.reduce((sum, r) => sum + r.guestCount, 0);
 
   return (
     <div className="space-y-6">
@@ -73,70 +163,174 @@ export function GuestList({ rsvps, eventId, isHost = false, claimsByGuest = {} }
       <div className="space-y-4">
         {/* Confirmed */}
         {confirmed.length > 0 && (
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-              {t("sections.confirmed", { count: confirmed.length })}
-            </h4>
-            <div className="space-y-2">
-              {confirmed.map((rsvp) => (
-                <GuestRow
-                  key={rsvp.id}
-                  rsvp={rsvp}
-                  eventId={eventId}
-                  isHost={isHost}
-                  guestClaims={claimsByGuest[rsvp.guestName] || []}
-                  tRsvp={tRsvp}
-                  tGuest={tGuest}
-                />
-              ))}
-            </div>
-          </div>
+          <GuestSection
+            rsvps={confirmed}
+            allRsvps={rsvps}
+            title={t("sections.confirmed", { count: confirmed.length })}
+            eventId={eventId}
+            isHost={isHost}
+            claimsByGuest={claimsByGuest}
+            tRsvp={tRsvp}
+            tGuest={tGuest}
+          />
         )}
 
         {/* Maybe */}
         {maybe.length > 0 && (
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-              {t("sections.maybe", { count: maybe.length })}
-            </h4>
-            <div className="space-y-2">
-              {maybe.map((rsvp) => (
-                <GuestRow
-                  key={rsvp.id}
-                  rsvp={rsvp}
-                  eventId={eventId}
-                  isHost={isHost}
-                  guestClaims={claimsByGuest[rsvp.guestName] || []}
-                  tRsvp={tRsvp}
-                  tGuest={tGuest}
-                />
-              ))}
-            </div>
-          </div>
+          <GuestSection
+            rsvps={maybe}
+            allRsvps={rsvps}
+            title={t("sections.maybe", { count: maybe.length })}
+            eventId={eventId}
+            isHost={isHost}
+            claimsByGuest={claimsByGuest}
+            tRsvp={tRsvp}
+            tGuest={tGuest}
+          />
         )}
 
         {/* Declined */}
         {declined.length > 0 && (
-          <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
-              {t("sections.declined", { count: declined.length })}
-            </h4>
-            <div className="space-y-2">
-              {declined.map((rsvp) => (
-                <GuestRow
-                  key={rsvp.id}
-                  rsvp={rsvp}
-                  eventId={eventId}
-                  isHost={isHost}
-                  guestClaims={claimsByGuest[rsvp.guestName] || []}
-                  tRsvp={tRsvp}
-                  tGuest={tGuest}
-                />
-              ))}
-            </div>
-          </div>
+          <GuestSection
+            rsvps={declined}
+            allRsvps={rsvps}
+            title={t("sections.declined", { count: declined.length })}
+            eventId={eventId}
+            isHost={isHost}
+            claimsByGuest={claimsByGuest}
+            tRsvp={tRsvp}
+            tGuest={tGuest}
+          />
         )}
       </div>
+    </div>
+  );
+}
+
+interface GuestSectionProps {
+  rsvps: Rsvp[];
+  allRsvps: Rsvp[];
+  title: string;
+  eventId?: string;
+  isHost?: boolean;
+  claimsByGuest: Record<string, GuestClaimInfo[]>;
+  tRsvp: ReturnType<typeof useTranslations>;
+  tGuest: ReturnType<typeof useTranslations>;
+}
+
+function GuestSection({
+  rsvps,
+  allRsvps,
+  title,
+  eventId,
+  isHost,
+  claimsByGuest,
+  tRsvp,
+  tGuest,
+}: GuestSectionProps) {
+  const { groups, standalone } = groupRsvps(rsvps, allRsvps);
+
+  return (
+    <div>
+      <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
+        {title}
+      </h4>
+      <div className="space-y-2">
+        {/* Grouped guests */}
+        {groups.map((group) => (
+          <GuestGroupDisplay
+            key={group.primary.id}
+            group={group}
+            eventId={eventId}
+            isHost={isHost}
+            claimsByGuest={claimsByGuest}
+            tRsvp={tRsvp}
+            tGuest={tGuest}
+          />
+        ))}
+
+        {/* Standalone guests */}
+        {standalone.map((rsvp) => (
+          <GuestRow
+            key={rsvp.id}
+            rsvp={rsvp}
+            eventId={eventId}
+            isHost={isHost}
+            guestClaims={claimsByGuest[rsvp.guestName] || []}
+            tRsvp={tRsvp}
+            tGuest={tGuest}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface GuestGroupDisplayProps {
+  group: GuestGroup;
+  eventId?: string;
+  isHost?: boolean;
+  claimsByGuest: Record<string, GuestClaimInfo[]>;
+  tRsvp: ReturnType<typeof useTranslations>;
+  tGuest: ReturnType<typeof useTranslations>;
+}
+
+function GuestGroupDisplay({
+  group,
+  eventId,
+  isHost,
+  claimsByGuest,
+  tRsvp,
+  tGuest,
+}: GuestGroupDisplayProps) {
+  const groupColor = getAvatarColor(group.primary.guestName);
+  const colorName = getGroupColorName(group.primary.guestName);
+  const styles = groupContainerStyles[colorName];
+
+  return (
+    <div
+      className={cn(
+        "rounded-xl p-1 transition-all",
+        styles.bg,
+        "ring-1 ring-inset",
+        styles.ring
+      )}
+    >
+      {/* Primary guest */}
+      <GuestRow
+        rsvp={group.primary}
+        eventId={eventId}
+        isHost={isHost}
+        guestClaims={claimsByGuest[group.primary.guestName] || []}
+        tRsvp={tRsvp}
+        tGuest={tGuest}
+        groupColor={groupColor}
+        isGroupPrimary
+      />
+
+      {/* Additional guests with visual connector */}
+      {group.guests.map((guest, index) => (
+        <div key={guest.id} className="flex items-stretch">
+          {/* Connector line */}
+          <div className="w-8 flex flex-col items-center ml-4">
+            <div className={cn("w-0.5 flex-1", styles.dot)} />
+            {index === group.guests.length - 1 && (
+              <div className={cn("h-1 w-1 rounded-full shrink-0", styles.dot)} />
+            )}
+          </div>
+          <div className="flex-1">
+            <GuestRow
+              rsvp={guest}
+              eventId={eventId}
+              isHost={isHost}
+              guestClaims={claimsByGuest[guest.guestName] || []}
+              tRsvp={tRsvp}
+              tGuest={tGuest}
+              groupColor={groupColor}
+            />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -148,17 +342,36 @@ interface GuestRowProps {
   guestClaims: GuestClaimInfo[];
   tRsvp: ReturnType<typeof useTranslations>;
   tGuest: ReturnType<typeof useTranslations>;
+  groupColor?: string;
+  isGroupPrimary?: boolean;
 }
 
-function GuestRow({ rsvp, eventId, isHost, guestClaims, tRsvp, tGuest }: GuestRowProps) {
+function GuestRow({
+  rsvp,
+  eventId,
+  isHost,
+  guestClaims,
+  tRsvp,
+  tGuest,
+  groupColor,
+  isGroupPrimary,
+}: GuestRowProps) {
   const statusKey = rsvp.status.toLowerCase() as "yes" | "no" | "maybe";
+  const avatarColor = groupColor || getAvatarColor(rsvp.guestName);
 
   return (
-    <div className="group flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+    <div
+      className={cn(
+        "group flex items-center gap-3 p-2 rounded-lg transition-colors",
+        isGroupPrimary
+          ? "bg-white/80 dark:bg-white/10"
+          : !groupColor && "hover:bg-muted/50"
+      )}
+    >
       <div
         className={cn(
           "h-8 w-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
-          getAvatarColor(rsvp.guestName)
+          avatarColor
         )}
       >
         {getInitials(rsvp.guestName)}
@@ -166,7 +379,9 @@ function GuestRow({ rsvp, eventId, isHost, guestClaims, tRsvp, tGuest }: GuestRo
       <div className="flex-1 min-w-0">
         <p className="font-medium truncate">{rsvp.guestName}</p>
         {rsvp.guestCount > 1 && (
-          <p className="text-xs text-muted-foreground">{tGuest("plusGuests", { count: rsvp.guestCount - 1 })}</p>
+          <p className="text-xs text-muted-foreground">
+            {tGuest("plusGuests", { count: rsvp.guestCount - 1 })}
+          </p>
         )}
       </div>
       <Badge

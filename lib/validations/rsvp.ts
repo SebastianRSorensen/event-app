@@ -3,7 +3,9 @@ import { z } from "zod";
 export const rsvpSchema = z.object({
   guestName: z.string().min(1, "Name is required").max(100, "Name is too long"),
   status: z.enum(["YES", "NO", "MAYBE"]),
-  guestCount: z.number().int().min(1, "Guest count must be at least 1").default(1),
+  additionalGuests: z.array(
+    z.string().min(1, "Name is required").max(100, "Name is too long")
+  ).max(10).optional().default([]),
 });
 
 export const claimSchema = z.object({

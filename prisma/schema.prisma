@@ -48,15 +48,18 @@ model ItemClaim {
 }
 
 model Rsvp {
-  id         String     @id @default(cuid())
-  eventId    String
-  guestName  String
-  status     RsvpStatus
-  guestCount Int        @default(1) // "I'm bringing +2"
-  createdAt  DateTime   @default(now())
-  updatedAt  DateTime   @updatedAt
+  id           String     @id @default(cuid())
+  eventId      String
+  guestName    String
+  status       RsvpStatus
+  guestCount   Int        @default(1) // Total including additional guests
+  registeredBy String?    // ID of the RSVP that registered this guest (null = self-registered)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
 
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  event      Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrant Rsvp? @relation("GuestGroup", fields: [registeredBy], references: [id], onDelete: SetNull)
+  guests     Rsvp[] @relation("GuestGroup")
 
   @@unique([eventId, guestName]) // One RSVP per name per event
 }

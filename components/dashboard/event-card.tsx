@@ -22,10 +22,11 @@ interface EventCardProps {
 export function EventCard({ event }: EventCardProps) {
   const t = useTranslations("Event");
 
-  const confirmedCount = event.rsvps.filter((r) => r.status === "YES").length;
-  const totalGuests = event.rsvps
-    .filter((r) => r.status === "YES")
-    .reduce((sum, r) => sum + r.guestCount, 0);
+  const confirmed = event.rsvps.filter((r) => r.status === "YES");
+  const confirmedCount = confirmed.length;
+  // Only count guestCount for self-registered guests to avoid double-counting
+  const selfRegisteredConfirmed = confirmed.filter((r) => !r.registeredBy);
+  const totalGuests = selfRegisteredConfirmed.reduce((sum, r) => sum + r.guestCount, 0);
   const daysUntil = getDaysUntil(event.dateTime);
   const isPast = daysUntil < 0;
   const isUpcoming = daysUntil >= 0 && daysUntil <= 7;
