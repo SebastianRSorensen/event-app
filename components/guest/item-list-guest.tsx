@@ -1,0 +1,140 @@
+import { Package, Check } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cn, getAvatarColor, getInitials } from "@/lib/utils";
+import { ClaimItemDialog } from "./claim-item-dialog";
+import type { ItemWithClaims } from "@/types";
+
+interface ItemListGuestProps {
+  items: (ItemWithClaims & { totalClaimed: number; remaining: number })[];
+  publicId: string;
+}
+
+export function ItemListGuest({ items, publicId }: ItemListGuestProps) {
+  if (items.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
+        <p>No items to bring yet</p>
+        <p className="text-sm mt-1">The host hasn&apos;t added any items</p>
+      </div>
+    );
+  }
+
+  // Group items by category
+  const categorized = items.reduce(
+    (acc, item) => {
+      const cat = item.category || "Other";
+      if (!acc[cat]) acc[cat] = [];
+      acc[cat].push(item);
+      return acc;
+    },
+    {} as Record<string, typeof items>
+  );
+
+  return (
+    <div className="space-y-6">
+      {Object.entries(categorized).map(([category, categoryItems]) => (
+        <div key={category}>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
+            {category}
+          </h4>
+          <div className="space-y-3">
+            {categoryItems.map((item) => {
+              const isComplete = item.remaining <= 0;
+              const isPartial = item.totalClaimed > 0 && item.remaining > 0;
+
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    "p-4 rounded-lg border transition-colors",
+                    isComplete && "bg-[hsl(var(--claim-complete))] border-[hsl(var(--claim-complete-border))]",
+                    isPartial && "bg-[hsl(var(--claim-partial))] border-[hsl(var(--claim-partial-border))]",
+                    !isComplete && !isPartial && "bg-background"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-medium">{item.name}</span>
+                        {isComplete && (
+                          <Badge
+                            variant="secondary"
+                            className="bg-[hsl(var(--status-confirmed-muted))] text-[hsl(var(--status-confirmed-muted-foreground))] gap-1"
+                          >
+                            <Check className="h-3 w-3" />
+                            All set!
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* Progress bar */}
+                      <div className="mt-2 space-y-1">
+                        <div className="h-2 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className={cn(
+                              "h-full rounded-full transition-all duration-500",
+                              isComplete
+                                ? "bg-[hsl(var(--status-confirmed))]"
+                                : "bg-[hsl(var(--status-tentative))]"
+                            )}
+                            style={{
+                              width: `${Math.min((item.totalClaimed / item.quantityNeeded) * 100, 100)}%`,
+                            }}
+                          />
+                        </div>
+                        <p className="text-xs text-muted-foreground">
+                          {item.totalClaimed} of {item.quantityNeeded} claimed
+                          {item.remaining > 0 && ` • ${item.remaining} still needed`}
+                        </p>
+                      </div>
+
+                      {/* Claims list */}
+                      {item.claims.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {item.claims.map((claim) => (
+                            <div
+                              key={claim.id}
+                              className="flex items-center gap-1.5 text-sm bg-background/80 rounded-full px-2 py-1 border"
+                            >
+                              <div
+                                className={cn(
+                                  "h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0",
+                                  getAvatarColor(claim.guestName)
+                                )}
+                              >
+                                {getInitials(claim.guestName)}
+                              </div>
+                              <span className="truncate max-w-24">
+                                {claim.guestName}
+                              </span>
+                              {claim.quantity > 1 && (
+                                <span className="text-muted-foreground">
+                                  ×{claim.quantity}
+                                </span>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Claim button */}
+                    {!isComplete && (
+                      <ClaimItemDialog
+                        publicId={publicId}
+                        itemId={item.id}
+                        itemName={item.name}
+                        remaining={item.remaining}
+                      />
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
