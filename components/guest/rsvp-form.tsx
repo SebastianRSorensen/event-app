@@ -22,7 +22,6 @@ interface RsvpFormProps {
   existingRsvp?: {
     guestName: string;
     status: "YES" | "NO" | "MAYBE";
-    guestCount: number;
   };
 }
 
@@ -36,7 +35,28 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
   const [status, setStatus] = useState<"YES" | "NO" | "MAYBE">(
     existingRsvp?.status || "YES"
   );
-  const [guestCount, setGuestCount] = useState(existingRsvp?.guestCount || 1);
+  const [registeringOthers, setRegisteringOthers] = useState(false);
+  const [additionalGuestCount, setAdditionalGuestCount] = useState(1);
+  const [additionalNames, setAdditionalNames] = useState<string[]>([""]);
+
+  // Update additional names array when count changes
+  function handleGuestCountChange(count: number) {
+    setAdditionalGuestCount(count);
+    setAdditionalNames((prev) => {
+      if (count > prev.length) {
+        return [...prev, ...Array(count - prev.length).fill("")];
+      }
+      return prev.slice(0, count);
+    });
+  }
+
+  function updateAdditionalName(index: number, value: string) {
+    setAdditionalNames((prev) => {
+      const updated = [...prev];
+      updated[index] = value;
+      return updated;
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -45,6 +65,20 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
       toast.error(t("nameRequired"));
       return;
     }
+
+    // Validate additional guest names if registering others
+    if (registeringOthers) {
+      const emptyNames = additionalNames.filter((n) => !n.trim());
+      if (emptyNames.length > 0) {
+        toast.error(t("additionalNamesRequired"));
+        return;
+      }
+    }
+
+    // Collect additional guest names
+    const validAdditionalGuests = registeringOthers
+      ? additionalNames.map((n) => n.trim())
+      : [];
 
     setIsLoading(true);
 
@@ -55,7 +89,7 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
         body: JSON.stringify({
           guestName: name.trim(),
           status,
-          guestCount,
+          additionalGuests: validAdditionalGuests,
         }),
       });
 
@@ -148,24 +182,71 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
       </div>
 
       {status === "YES" && (
-        <div className="space-y-2">
-          <Label htmlFor="guest-count">{t("guestCount")}</Label>
-          <Select
-            value={guestCount.toString()}
-            onValueChange={(v) => setGuestCount(parseInt(v))}
-            disabled={isLoading}
-          >
-            <SelectTrigger id="guest-count" className="w-24">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
-                <SelectItem key={n} value={n.toString()}>
-                  {n}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <Label>{t("registeringOthers")}</Label>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant={!registeringOthers ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setRegisteringOthers(false);
+                  setAdditionalNames([""]);
+                  setAdditionalGuestCount(1);
+                }}
+                disabled={isLoading}
+              >
+                {t("registeringOthersNo")}
+              </Button>
+              <Button
+                type="button"
+                variant={registeringOthers ? "default" : "outline"}
+                size="sm"
+                onClick={() => setRegisteringOthers(true)}
+                disabled={isLoading}
+              >
+                {t("registeringOthersYes")}
+              </Button>
+            </div>
+          </div>
+
+          {registeringOthers && (
+            <div className="space-y-3 rounded-lg border bg-muted/30 p-4">
+              <div className="space-y-2">
+                <Label htmlFor="additional-count">{t("howManyOthers")}</Label>
+                <Select
+                  value={additionalGuestCount.toString()}
+                  onValueChange={(v) => handleGuestCountChange(parseInt(v))}
+                  disabled={isLoading}
+                >
+                  <SelectTrigger id="additional-count" className="w-24">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
+                      <SelectItem key={n} value={n.toString()}>
+                        {n}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t("additionalGuestNames")}</Label>
+                {additionalNames.map((additionalName, index) => (
+                  <Input
+                    key={index}
+                    placeholder={t("additionalGuestPlaceholder", { number: index + 1 })}
+                    value={additionalName}
+                    onChange={(e) => updateAdditionalName(index, e.target.value)}
+                    disabled={isLoading}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
