@@ -169,7 +169,7 @@ export default async function GuestEventPage({ params }: GuestEventPageProps) {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ItemListGuest items={itemsWithRemaining} publicId={publicId} />
+              <ItemListGuest items={itemsWithRemaining} publicId={publicId} rsvps={event.rsvps} />
             </CardContent>
           </Card>
         )}

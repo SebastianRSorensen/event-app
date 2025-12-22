@@ -2,14 +2,15 @@ import { Package, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
 import { ClaimItemDialog } from "./claim-item-dialog";
-import type { ItemWithClaims } from "@/types";
+import type { ItemWithClaims, Rsvp } from "@/types";
 
 interface ItemListGuestProps {
   items: (ItemWithClaims & { totalClaimed: number; remaining: number })[];
   publicId: string;
+  rsvps: Rsvp[];
 }
 
-export function ItemListGuest({ items, publicId }: ItemListGuestProps) {
+export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
   if (items.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground">
@@ -126,6 +127,7 @@ export function ItemListGuest({ items, publicId }: ItemListGuestProps) {
                         itemId={item.id}
                         itemName={item.name}
                         remaining={item.remaining}
+                        rsvps={rsvps}
                       />
                     )}
                   </div>

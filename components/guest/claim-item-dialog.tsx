@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,13 +15,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { toast } from "sonner";
+import type { Rsvp } from "@/types";
 
 interface ClaimItemDialogProps {
   publicId: string;
   itemId: string;
   itemName: string;
   remaining: number;
+  rsvps: Rsvp[];
 }
 
 export function ClaimItemDialog({
@@ -29,6 +38,7 @@ export function ClaimItemDialog({
   itemId,
   itemName,
   remaining,
+  rsvps,
 }: ClaimItemDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -36,11 +46,18 @@ export function ClaimItemDialog({
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState(1);
 
+  // Filter to only attending/maybe guests and sort alphabetically
+  const eligibleGuests = useMemo(() => {
+    return rsvps
+      .filter((r) => r.status === "YES" || r.status === "MAYBE")
+      .sort((a, b) => a.guestName.localeCompare(b.guestName));
+  }, [rsvps]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    if (!name.trim()) {
-      toast.error("Please enter your name");
+    if (!name) {
+      toast.error("Please select your name");
       return;
     }
 
@@ -57,7 +74,7 @@ export function ClaimItemDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           itemId,
-          guestName: name.trim(),
+          guestName: name,
           quantity,
         }),
       });
@@ -109,13 +126,24 @@ export function ClaimItemDialog({
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="claim-name">Your Name</Label>
-              <Input
-                id="claim-name"
-                placeholder="Enter your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={isLoading}
-              />
+              {eligibleGuests.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-2">
+                  No attending guests yet. Please RSVP first before claiming items.
+                </p>
+              ) : (
+                <Select value={name} onValueChange={setName} disabled={isLoading}>
+                  <SelectTrigger id="claim-name">
+                    <SelectValue placeholder="Select your name" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {eligibleGuests.map((rsvp) => (
+                      <SelectItem key={rsvp.id} value={rsvp.guestName}>
+                        {rsvp.guestName}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             {remaining > 1 && (
@@ -149,7 +177,7 @@ export function ClaimItemDialog({
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isLoading || !name.trim()}>
+            <Button type="submit" disabled={isLoading || !name || eligibleGuests.length === 0}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Claim Item
             </Button>

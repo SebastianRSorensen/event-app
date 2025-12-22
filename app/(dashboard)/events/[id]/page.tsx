@@ -57,6 +57,20 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const daysUntil = getDaysUntil(event.dateTime);
   const isPast = daysUntil < 0;
 
+  // Build claims grouped by guest name (for delete guest warning)
+  const claimsByGuest: Record<string, { id: string; itemId: string; guestName: string; quantity: number; createdAt: Date; itemName: string }[]> = {};
+  for (const item of event.items) {
+    for (const claim of item.claims) {
+      if (!claimsByGuest[claim.guestName]) {
+        claimsByGuest[claim.guestName] = [];
+      }
+      claimsByGuest[claim.guestName].push({
+        ...claim,
+        itemName: item.name,
+      });
+    }
+  }
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -149,7 +163,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <GuestList rsvps={event.rsvps} />
+            <GuestList
+              rsvps={event.rsvps}
+              eventId={event.id}
+              isHost
+              claimsByGuest={claimsByGuest}
+            />
           </CardContent>
         </Card>
       </div>

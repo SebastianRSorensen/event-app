@@ -1,13 +1,21 @@
 import { Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn, getAvatarColor, getInitials, rsvpBadgeVariants, getRsvpLabel } from "@/lib/utils";
-import type { Rsvp } from "@prisma/client";
+import { DeleteGuestDialog } from "./delete-guest-dialog";
+import type { Rsvp, ItemClaim } from "@/types";
+
+interface GuestClaimInfo extends ItemClaim {
+  itemName: string;
+}
 
 interface GuestListProps {
   rsvps: Rsvp[];
+  eventId?: string;
+  isHost?: boolean;
+  claimsByGuest?: Record<string, GuestClaimInfo[]>;
 }
 
-export function GuestList({ rsvps }: GuestListProps) {
+export function GuestList({ rsvps, eventId, isHost = false, claimsByGuest = {} }: GuestListProps) {
   if (rsvps.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground">
@@ -64,7 +72,13 @@ export function GuestList({ rsvps }: GuestListProps) {
             </h4>
             <div className="space-y-2">
               {confirmed.map((rsvp) => (
-                <GuestRow key={rsvp.id} rsvp={rsvp} />
+                <GuestRow
+                  key={rsvp.id}
+                  rsvp={rsvp}
+                  eventId={eventId}
+                  isHost={isHost}
+                  guestClaims={claimsByGuest[rsvp.guestName] || []}
+                />
               ))}
             </div>
           </div>
@@ -78,7 +92,13 @@ export function GuestList({ rsvps }: GuestListProps) {
             </h4>
             <div className="space-y-2">
               {maybe.map((rsvp) => (
-                <GuestRow key={rsvp.id} rsvp={rsvp} />
+                <GuestRow
+                  key={rsvp.id}
+                  rsvp={rsvp}
+                  eventId={eventId}
+                  isHost={isHost}
+                  guestClaims={claimsByGuest[rsvp.guestName] || []}
+                />
               ))}
             </div>
           </div>
@@ -92,7 +112,13 @@ export function GuestList({ rsvps }: GuestListProps) {
             </h4>
             <div className="space-y-2">
               {declined.map((rsvp) => (
-                <GuestRow key={rsvp.id} rsvp={rsvp} />
+                <GuestRow
+                  key={rsvp.id}
+                  rsvp={rsvp}
+                  eventId={eventId}
+                  isHost={isHost}
+                  guestClaims={claimsByGuest[rsvp.guestName] || []}
+                />
               ))}
             </div>
           </div>
@@ -102,9 +128,16 @@ export function GuestList({ rsvps }: GuestListProps) {
   );
 }
 
-function GuestRow({ rsvp }: { rsvp: Rsvp }) {
+interface GuestRowProps {
+  rsvp: Rsvp;
+  eventId?: string;
+  isHost?: boolean;
+  guestClaims: GuestClaimInfo[];
+}
+
+function GuestRow({ rsvp, eventId, isHost, guestClaims }: GuestRowProps) {
   return (
-    <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
+    <div className="group flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
       <div
         className={cn(
           "h-8 w-8 rounded-full flex items-center justify-center text-xs font-medium shrink-0",
@@ -125,6 +158,13 @@ function GuestRow({ rsvp }: { rsvp: Rsvp }) {
       >
         {getRsvpLabel(rsvp.status)}
       </Badge>
+      {isHost && eventId && (
+        <DeleteGuestDialog
+          eventId={eventId}
+          rsvp={rsvp}
+          guestClaims={guestClaims}
+        />
+      )}
     </div>
   );
 }
