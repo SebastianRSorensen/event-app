@@ -35,7 +35,7 @@ export function LanguageSwitcher() {
         <Globe className="h-4 w-4 text-muted-foreground" />
         <SelectValue />
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent align="end" side="bottom" position="popper">
         {routing.locales.map((loc) => (
           <SelectItem key={loc} value={loc}>
             {localeNames[loc]}
