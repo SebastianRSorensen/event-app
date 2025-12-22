@@ -77,7 +77,24 @@ export function ItemList({ items, eventId, isHost = false }: ItemListProps) {
                       {item.claims.length > 0 && (
                         <span className="flex items-center gap-1">
                           <Users className="h-3 w-3" />
-                          {item.claims.map((c) => c.guestName).join(", ")}
+                          {(() => {
+                            // Consolidate claims by guest name
+                            const consolidated = item.claims.reduce(
+                              (acc, claim) => {
+                                const existing = acc.find((c) => c.guestName === claim.guestName);
+                                if (existing) {
+                                  existing.quantity += claim.quantity;
+                                } else {
+                                  acc.push({ guestName: claim.guestName, quantity: claim.quantity });
+                                }
+                                return acc;
+                              },
+                              [] as { guestName: string; quantity: number }[]
+                            );
+                            return consolidated
+                              .map((c) => c.quantity > 1 ? `${c.guestName} ×${c.quantity}` : c.guestName)
+                              .join(", ");
+                          })()}
                         </span>
                       )}
                     </div>

@@ -90,32 +90,51 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
                         </p>
                       </div>
 
-                      {/* Claims list */}
+                      {/* Claims list - consolidated by guest name */}
                       {item.claims.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-2">
-                          {item.claims.map((claim) => (
-                            <div
-                              key={claim.id}
-                              className="flex items-center gap-1.5 text-sm bg-background/80 rounded-full px-2 py-1 border"
-                            >
+                          {(() => {
+                            // Consolidate claims by guest name
+                            const consolidatedClaims = item.claims.reduce(
+                              (acc, claim) => {
+                                const existing = acc.find((c) => c.guestName === claim.guestName);
+                                if (existing) {
+                                  existing.totalQuantity += claim.quantity;
+                                } else {
+                                  acc.push({
+                                    guestName: claim.guestName,
+                                    totalQuantity: claim.quantity,
+                                  });
+                                }
+                                return acc;
+                              },
+                              [] as { guestName: string; totalQuantity: number }[]
+                            );
+
+                            return consolidatedClaims.map((consolidated) => (
                               <div
-                                className={cn(
-                                  "h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0",
-                                  getAvatarColor(claim.guestName)
-                                )}
+                                key={consolidated.guestName}
+                                className="flex items-center gap-1.5 text-sm bg-background/80 rounded-full px-2 py-1 border"
                               >
-                                {getInitials(claim.guestName)}
-                              </div>
-                              <span className="truncate max-w-24">
-                                {claim.guestName}
-                              </span>
-                              {claim.quantity > 1 && (
-                                <span className="text-muted-foreground">
-                                  ×{claim.quantity}
+                                <div
+                                  className={cn(
+                                    "h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0",
+                                    getAvatarColor(consolidated.guestName)
+                                  )}
+                                >
+                                  {getInitials(consolidated.guestName)}
+                                </div>
+                                <span className="truncate max-w-24">
+                                  {consolidated.guestName}
                                 </span>
-                              )}
-                            </div>
-                          ))}
+                                {consolidated.totalQuantity > 1 && (
+                                  <span className="text-muted-foreground">
+                                    ×{consolidated.totalQuantity}
+                                  </span>
+                                )}
+                              </div>
+                            ));
+                          })()}
                         </div>
                       )}
                     </div>
@@ -128,6 +147,7 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
                         itemName={item.name}
                         remaining={item.remaining}
                         rsvps={rsvps}
+                        allItems={items}
                       />
                     )}
                   </div>

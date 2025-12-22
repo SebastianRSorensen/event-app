@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
-import type { Rsvp } from "@/types";
+import { cn, getAvatarColor, getInitials } from "@/lib/utils";
+import type { Rsvp, ItemWithClaims } from "@/types";
 
 interface ClaimItemDialogProps {
   publicId: string;
@@ -31,6 +32,7 @@ interface ClaimItemDialogProps {
   itemName: string;
   remaining: number;
   rsvps: Rsvp[];
+  allItems: (ItemWithClaims & { totalClaimed: number; remaining: number })[];
 }
 
 export function ClaimItemDialog({
@@ -39,6 +41,7 @@ export function ClaimItemDialog({
   itemName,
   remaining,
   rsvps,
+  allItems,
 }: ClaimItemDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -52,6 +55,26 @@ export function ClaimItemDialog({
       .filter((r) => r.status === "YES" || r.status === "MAYBE")
       .sort((a, b) => a.guestName.localeCompare(b.guestName));
   }, [rsvps]);
+
+  // Get existing claims for the selected guest (consolidated by item)
+  const existingClaims = useMemo(() => {
+    if (!name) return [];
+
+    const claimsByItem: { itemName: string; quantity: number }[] = [];
+
+    for (const item of allItems) {
+      const guestClaims = item.claims.filter((c) => c.guestName === name);
+      if (guestClaims.length > 0) {
+        const totalQuantity = guestClaims.reduce((sum, c) => sum + c.quantity, 0);
+        claimsByItem.push({
+          itemName: item.name,
+          quantity: totalQuantity,
+        });
+      }
+    }
+
+    return claimsByItem;
+  }, [name, allItems]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -145,6 +168,38 @@ export function ClaimItemDialog({
                 </Select>
               )}
             </div>
+
+            {/* Show existing claims for selected guest */}
+            {name && existingClaims.length > 0 && (
+              <div className="rounded-lg border border-violet-200 bg-violet-50/50 dark:border-violet-800 dark:bg-violet-950/30 p-3">
+                <div className="flex items-start gap-2.5">
+                  <div
+                    className={cn(
+                      "h-7 w-7 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5",
+                      getAvatarColor(name)
+                    )}
+                  >
+                    {getInitials(name)}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-violet-900 dark:text-violet-100">
+                      {name} is already bringing:
+                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {existingClaims.map((claim) => (
+                        <span
+                          key={claim.itemName}
+                          className="inline-flex items-center gap-1 text-xs bg-white dark:bg-violet-900/50 text-violet-700 dark:text-violet-200 rounded-full px-2 py-0.5 border border-violet-200 dark:border-violet-700"
+                        >
+                          <Package className="h-3 w-3" />
+                          {claim.quantity}× {claim.itemName}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {remaining > 1 && (
               <div className="space-y-2">
