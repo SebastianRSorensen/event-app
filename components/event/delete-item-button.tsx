@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface DeleteItemButtonProps {
   eventId: string;
@@ -13,6 +14,7 @@ interface DeleteItemButtonProps {
 
 export function DeleteItemButton({ eventId, itemId }: DeleteItemButtonProps) {
   const router = useRouter();
+  const t = useTranslations("DeleteItem");
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleDelete() {
@@ -25,14 +27,14 @@ export function DeleteItemButton({ eventId, itemId }: DeleteItemButtonProps) {
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to delete item");
+        throw new Error(error.error || t("error"));
       }
 
-      toast.success("Item removed");
+      toast.success(t("success"));
       router.refresh();
     } catch (error) {
-      toast.error("Failed to delete item", {
-        description: error instanceof Error ? error.message : "Please try again.",
+      toast.error(t("error"), {
+        description: error instanceof Error ? error.message : undefined,
       });
     } finally {
       setIsLoading(false);
@@ -46,7 +48,7 @@ export function DeleteItemButton({ eventId, itemId }: DeleteItemButtonProps) {
       onClick={handleDelete}
       disabled={isLoading}
       className="h-8 w-8 text-muted-foreground hover:text-destructive"
-      aria-label="Delete item"
+      aria-label={t("ariaLabel")}
     >
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

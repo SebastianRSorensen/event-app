@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import { Link } from "@/i18n/navigation";
 import { Calendar, MapPin, Users } from "lucide-react";
 import {
   Card,
@@ -10,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEventDate, formatEventTime, getDaysUntil } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import type { EventWithRsvps } from "@/types";
 
 interface EventCardProps {
@@ -17,6 +20,8 @@ interface EventCardProps {
 }
 
 export function EventCard({ event }: EventCardProps) {
+  const t = useTranslations("Event");
+
   const confirmedCount = event.rsvps.filter((r) => r.status === "YES").length;
   const totalGuests = event.rsvps
     .filter((r) => r.status === "YES")
@@ -24,6 +29,12 @@ export function EventCard({ event }: EventCardProps) {
   const daysUntil = getDaysUntil(event.dateTime);
   const isPast = daysUntil < 0;
   const isUpcoming = daysUntil >= 0 && daysUntil <= 7;
+
+  const getStatusLabel = () => {
+    if (daysUntil === 0) return t("status.today");
+    if (daysUntil === 1) return t("status.tomorrow");
+    return t("status.inDays", { count: daysUntil });
+  };
 
   return (
     <Card className="overflow-hidden hover:shadow-md transition-shadow group">
@@ -36,7 +47,8 @@ export function EventCard({ event }: EventCardProps) {
             <CardDescription className="flex items-center gap-1 text-sm">
               <Calendar className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">
-                {formatEventDate(event.dateTime)} at {formatEventTime(event.dateTime)}
+                {formatEventDate(event.dateTime)} at{" "}
+                {formatEventTime(event.dateTime)}
               </span>
             </CardDescription>
             {event.location && (
@@ -49,19 +61,19 @@ export function EventCard({ event }: EventCardProps) {
           <div className="flex flex-col items-end gap-1.5 shrink-0">
             <Badge variant="secondary" className="flex items-center gap-1">
               <Users className="h-3 w-3" />
-              {totalGuests} {totalGuests === 1 ? "guest" : "guests"}
+              {t("card.guests", { count: totalGuests })}
             </Badge>
             {isUpcoming && !isPast && (
               <Badge
                 variant="outline"
                 className="text-xs bg-[hsl(var(--status-tentative-muted))] text-[hsl(var(--status-tentative-muted-foreground))] border-[hsl(var(--status-tentative))]"
               >
-                {daysUntil === 0 ? "Today!" : daysUntil === 1 ? "Tomorrow" : `In ${daysUntil} days`}
+                {getStatusLabel()}
               </Badge>
             )}
             {isPast && (
               <Badge variant="outline" className="text-xs text-muted-foreground">
-                Past event
+                {t("status.past")}
               </Badge>
             )}
           </div>
@@ -69,10 +81,10 @@ export function EventCard({ event }: EventCardProps) {
       </CardHeader>
       <CardFooter className="pt-3 border-t flex justify-between">
         <div className="text-xs text-muted-foreground">
-          {confirmedCount} {confirmedCount === 1 ? "RSVP" : "RSVPs"}
+          {t("card.rsvps", { count: confirmedCount })}
         </div>
         <Button variant="ghost" size="sm" asChild>
-          <Link href={`/events/${event.id}`}>View Details</Link>
+          <Link href={`/events/${event.id}`}>{t("card.viewDetails")}</Link>
         </Button>
       </CardFooter>
     </Card>

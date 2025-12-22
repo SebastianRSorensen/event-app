@@ -1,7 +1,10 @@
+"use client";
+
 import { Package, Check } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
 import { ClaimItemDialog } from "./claim-item-dialog";
+import { useTranslations } from "next-intl";
 import type { ItemWithClaims, Rsvp } from "@/types";
 
 interface ItemListGuestProps {
@@ -11,12 +14,15 @@ interface ItemListGuestProps {
 }
 
 export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
+  const t = useTranslations("Guest.items");
+  const tItems = useTranslations("Event.items");
+
   if (items.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground">
         <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
-        <p>No items to bring yet</p>
-        <p className="text-sm mt-1">The host hasn&apos;t added any items</p>
+        <p>{t("empty.title")}</p>
+        <p className="text-sm mt-1">{t("empty.description")}</p>
       </div>
     );
   }
@@ -24,7 +30,7 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
   // Group items by category
   const categorized = items.reduce(
     (acc, item) => {
-      const cat = item.category || "Other";
+      const cat = item.category || tItems("uncategorized");
       if (!acc[cat]) acc[cat] = [];
       acc[cat].push(item);
       return acc;
@@ -64,7 +70,7 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
                             className="bg-[hsl(var(--status-confirmed-muted))] text-[hsl(var(--status-confirmed-muted-foreground))] gap-1"
                           >
                             <Check className="h-3 w-3" />
-                            All set!
+                            {tItems("allSet")}
                           </Badge>
                         )}
                       </div>
@@ -85,8 +91,8 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
                           />
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          {item.totalClaimed} of {item.quantityNeeded} claimed
-                          {item.remaining > 0 && ` • ${item.remaining} still needed`}
+                          {tItems("claimed", { claimed: item.totalClaimed, total: item.quantityNeeded })}
+                          {item.remaining > 0 && ` • ${tItems("stillNeeded", { count: item.remaining })}`}
                         </p>
                       </div>
 

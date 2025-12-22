@@ -1,8 +1,11 @@
+"use client";
+
 import { Package, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { ItemWithClaims } from "@/types";
 import { DeleteItemButton } from "./delete-item-button";
+import { useTranslations } from "next-intl";
 
 interface ItemListProps {
   items: ItemWithClaims[];
@@ -11,13 +14,15 @@ interface ItemListProps {
 }
 
 export function ItemList({ items, eventId, isHost = false }: ItemListProps) {
+  const t = useTranslations("Event.items");
+
   if (items.length === 0) {
     return (
       <div className="text-center py-8 text-muted-foreground">
         <Package className="h-8 w-8 mx-auto mb-2 opacity-50" />
-        <p>No items added yet</p>
+        <p>{t("empty.title")}</p>
         {isHost && (
-          <p className="text-sm mt-1">Add items for guests to claim</p>
+          <p className="text-sm mt-1">{t("empty.description")}</p>
         )}
       </div>
     );
@@ -26,7 +31,7 @@ export function ItemList({ items, eventId, isHost = false }: ItemListProps) {
   // Group items by category
   const categorized = items.reduce(
     (acc, item) => {
-      const cat = item.category || "Uncategorized";
+      const cat = item.category || t("uncategorized");
       if (!acc[cat]) acc[cat] = [];
       acc[cat].push(item);
       return acc;
@@ -66,13 +71,13 @@ export function ItemList({ items, eventId, isHost = false }: ItemListProps) {
                           variant="secondary"
                           className="bg-[hsl(var(--status-confirmed-muted))] text-[hsl(var(--status-confirmed-muted-foreground))] text-xs"
                         >
-                          All set!
+                          {t("allSet")}
                         </Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-3 mt-1 text-sm text-muted-foreground">
                       <span>
-                        {totalClaimed} of {item.quantityNeeded} claimed
+                        {t("claimed", { claimed: totalClaimed, total: item.quantityNeeded })}
                       </span>
                       {item.claims.length > 0 && (
                         <span className="flex items-center gap-1">

@@ -4,12 +4,14 @@ import { useState } from "react";
 import { Check, Link } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface CopyLinkButtonProps {
   publicId: string;
 }
 
 export function CopyLinkButton({ publicId }: CopyLinkButtonProps) {
+  const t = useTranslations("Event.share");
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -18,13 +20,13 @@ export function CopyLinkButton({ publicId }: CopyLinkButtonProps) {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      toast.info("Link copied!", {
-        description: "The event link is now in your clipboard.",
+      toast.info(t("copySuccess"), {
+        description: t("copySuccessDescription"),
       });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.error("Failed to copy", {
-        description: "Please copy the link manually.",
+      toast.error(t("copyError"), {
+        description: t("copyErrorDescription"),
       });
     }
   }
@@ -39,12 +41,12 @@ export function CopyLinkButton({ publicId }: CopyLinkButtonProps) {
       {copied ? (
         <>
           <Check className="h-4 w-4" />
-          Copied!
+          {t("copied")}
         </>
       ) : (
         <>
           <Link className="h-4 w-4" />
-          Copy Share Link
+          {t("copyButton")}
         </>
       )}
     </Button>

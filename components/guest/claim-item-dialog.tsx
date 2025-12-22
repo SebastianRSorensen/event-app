@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Loader2, Plus, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import type { Rsvp, ItemWithClaims } from "@/types";
 
 interface ClaimItemDialogProps {
@@ -44,6 +45,8 @@ export function ClaimItemDialog({
   allItems,
 }: ClaimItemDialogProps) {
   const router = useRouter();
+  const t = useTranslations("Guest.claim");
+  const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [name, setName] = useState("");
@@ -80,12 +83,12 @@ export function ClaimItemDialog({
     e.preventDefault();
 
     if (!name) {
-      toast.error("Please select your name");
+      toast.error(t("selectNameError"));
       return;
     }
 
     if (quantity > remaining) {
-      toast.error(`Only ${remaining} remaining`);
+      toast.error(t("quantityError", { count: remaining }));
       return;
     }
 
@@ -104,11 +107,11 @@ export function ClaimItemDialog({
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Failed to claim item");
+        throw new Error(error.error || t("error"));
       }
 
-      toast.success("Item claimed!", {
-        description: `You're bringing ${quantity} ${itemName}. Thank you!`,
+      toast.success(t("success"), {
+        description: t("successDescription", { quantity, itemName }),
       });
 
       setOpen(false);
@@ -116,8 +119,8 @@ export function ClaimItemDialog({
       setQuantity(1);
       router.refresh();
     } catch (error) {
-      toast.error("Failed to claim item", {
-        description: error instanceof Error ? error.message : "Please try again.",
+      toast.error(t("error"), {
+        description: error instanceof Error ? error.message : undefined,
       });
     } finally {
       setIsLoading(false);
@@ -133,30 +136,30 @@ export function ClaimItemDialog({
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1">
           <Plus className="h-3 w-3" />
-          I&apos;ll bring this
+          {t("title")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Claim &ldquo;{itemName}&rdquo;</DialogTitle>
+            <DialogTitle>{t("dialogTitle", { itemName })}</DialogTitle>
             <DialogDescription>
-              Let everyone know you&apos;ll bring this item.{" "}
-              {remaining > 1 && `${remaining} still needed.`}
+              {t("dialogDescription")}{" "}
+              {remaining > 1 && t("remaining", { count: remaining })}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="claim-name">Your Name</Label>
+              <Label htmlFor="claim-name">{t("yourName")}</Label>
               {eligibleGuests.length === 0 ? (
                 <p className="text-sm text-muted-foreground py-2">
-                  No attending guests yet. Please RSVP first before claiming items.
+                  {t("noGuests")}
                 </p>
               ) : (
                 <Select value={name} onValueChange={setName} disabled={isLoading}>
                   <SelectTrigger id="claim-name">
-                    <SelectValue placeholder="Select your name" />
+                    <SelectValue placeholder={t("selectName")} />
                   </SelectTrigger>
                   <SelectContent>
                     {eligibleGuests.map((rsvp) => (
@@ -183,7 +186,7 @@ export function ClaimItemDialog({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-violet-900 dark:text-violet-100">
-                      {name} is already bringing:
+                      {t("existingClaims", { name })}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       {existingClaims.map((claim) => (
@@ -203,7 +206,7 @@ export function ClaimItemDialog({
 
             {remaining > 1 && (
               <div className="space-y-2">
-                <Label htmlFor="claim-quantity">How many?</Label>
+                <Label htmlFor="claim-quantity">{t("quantity")}</Label>
                 <Input
                   id="claim-quantity"
                   type="number"
@@ -217,7 +220,7 @@ export function ClaimItemDialog({
                   disabled={isLoading}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Max: {remaining}
+                  {t("maxQuantity", { count: remaining })}
                 </p>
               </div>
             )}
@@ -230,11 +233,11 @@ export function ClaimItemDialog({
               onClick={() => setOpen(false)}
               disabled={isLoading}
             >
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button type="submit" disabled={isLoading || !name || eligibleGuests.length === 0}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Claim Item
+              {t("submit")}
             </Button>
           </DialogFooter>
         </form>

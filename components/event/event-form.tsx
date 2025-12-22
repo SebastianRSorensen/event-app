@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -19,7 +19,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { toast } from "sonner";
-import { createEventSchema, type CreateEventInput } from "@/lib/validations/event";
+import {
+  createEventSchema,
+  type CreateEventInput,
+} from "@/lib/validations/event";
+import { useTranslations } from "next-intl";
 import type { Event } from "@prisma/client";
 
 interface EventFormProps {
@@ -31,6 +35,9 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const isEditing = !!eventId;
+
+  const t = useTranslations("Event");
+  const tCommon = useTranslations("Common");
 
   // Convert DateTime to local datetime-local format for input
   const formatDateTimeForInput = (date?: Date | string | null) => {
@@ -74,17 +81,21 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
 
       const event = await response.json();
 
-      toast.success(isEditing ? "Event updated!" : "Event created!", {
-        description: isEditing
-          ? "Your changes have been saved."
-          : "Your event is ready. Share the link with your guests.",
-      });
+      toast.success(
+        isEditing ? t("edit.success") : t("create.success"),
+        {
+          description: isEditing
+            ? t("edit.successDescription")
+            : t("create.successDescription"),
+        }
+      );
 
       router.push(`/events/${event.id}`);
       router.refresh();
     } catch (error) {
-      toast.error("Something went wrong", {
-        description: error instanceof Error ? error.message : "Please try again.",
+      toast.error(tCommon("error"), {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
       });
     } finally {
       setIsLoading(false);
@@ -99,12 +110,9 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
           name="title"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Event Title</FormLabel>
+              <FormLabel>{t("form.title")}</FormLabel>
               <FormControl>
-                <Input
-                  placeholder="e.g., Sarah's Birthday Dinner"
-                  {...field}
-                />
+                <Input placeholder={t("form.titlePlaceholder")} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -116,17 +124,15 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description</FormLabel>
+              <FormLabel>{t("form.description")}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Tell your guests what this event is about..."
+                  placeholder={t("form.descriptionPlaceholder")}
                   rows={4}
                   {...field}
                 />
               </FormControl>
-              <FormDescription>
-                Optional. Add any details your guests should know.
-              </FormDescription>
+              <FormDescription>{t("form.descriptionHint")}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -137,12 +143,12 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
           name="dateTime"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Date & Time</FormLabel>
+              <FormLabel>{t("form.dateTime")}</FormLabel>
               <FormControl>
                 <DateTimePicker
                   value={field.value}
                   onChange={field.onChange}
-                  placeholder="Pick a date and time"
+                  placeholder={t("form.dateTimePlaceholder")}
                 />
               </FormControl>
               <FormMessage />
@@ -155,16 +161,11 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel>{t("form.location")}</FormLabel>
               <FormControl>
-                <Input
-                  placeholder="e.g., 123 Main St, City"
-                  {...field}
-                />
+                <Input placeholder={t("form.locationPlaceholder")} {...field} />
               </FormControl>
-              <FormDescription>
-                Optional. Add an address or location name.
-              </FormDescription>
+              <FormDescription>{t("form.locationHint")}</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -177,11 +178,11 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
             onClick={() => router.back()}
             disabled={isLoading}
           >
-            Cancel
+            {tCommon("cancel")}
           </Button>
           <Button type="submit" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isEditing ? "Save Changes" : "Create Event"}
+            {isEditing ? t("form.saveChanges") : t("form.createEvent")}
           </Button>
         </div>
       </form>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { Loader2, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/select";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface RsvpFormProps {
   publicId: string;
@@ -27,6 +28,8 @@ interface RsvpFormProps {
 
 export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
   const router = useRouter();
+  const t = useTranslations("Guest.rsvp");
+
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState(existingRsvp?.guestName || "");
@@ -39,7 +42,7 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
     e.preventDefault();
 
     if (!name.trim()) {
-      toast.error("Please enter your name");
+      toast.error(t("nameRequired"));
       return;
     }
 
@@ -62,19 +65,20 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
       }
 
       setSubmitted(true);
-      toast.success("RSVP submitted!", {
+      toast.success(t("success"), {
         description:
           status === "YES"
-            ? "We're excited to see you there!"
+            ? t("successYes")
             : status === "MAYBE"
-              ? "We hope you can make it!"
-              : "Thanks for letting us know.",
+              ? t("successMaybe")
+              : t("successNo"),
       });
 
       router.refresh();
     } catch (error) {
-      toast.error("Failed to submit RSVP", {
-        description: error instanceof Error ? error.message : "Please try again.",
+      toast.error(t("error"), {
+        description:
+          error instanceof Error ? error.message : "Please try again.",
       });
     } finally {
       setIsLoading(false);
@@ -90,11 +94,9 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
           </div>
           <div>
             <p className="font-medium text-[hsl(var(--claim-complete-foreground))]">
-              RSVP submitted!
+              {t("success")}
             </p>
-            <p className="text-sm text-muted-foreground">
-              You can update your response anytime by submitting again.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("successNote")}</p>
           </div>
         </div>
       </div>
@@ -104,10 +106,10 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="guest-name">Your Name</Label>
+        <Label htmlFor="guest-name">{t("yourName")}</Label>
         <Input
           id="guest-name"
-          placeholder="Enter your name"
+          placeholder={t("namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           disabled={isLoading}
@@ -115,7 +117,7 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Will you attend?</Label>
+        <Label>{t("status")}</Label>
         <div className="flex gap-2">
           {(["YES", "NO", "MAYBE"] as const).map((option) => (
             <Button
@@ -126,14 +128,20 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
               onClick={() => setStatus(option)}
               disabled={isLoading}
               className={cn(
-                status === option && option === "YES" && "bg-[hsl(var(--status-confirmed))] hover:bg-[hsl(var(--status-confirmed))]/90",
-                status === option && option === "NO" && "bg-[hsl(var(--status-declined))] hover:bg-[hsl(var(--status-declined))]/90",
-                status === option && option === "MAYBE" && "bg-[hsl(var(--status-tentative))] hover:bg-[hsl(var(--status-tentative))]/90 text-black"
+                status === option &&
+                  option === "YES" &&
+                  "bg-[hsl(var(--status-confirmed))] hover:bg-[hsl(var(--status-confirmed))]/90",
+                status === option &&
+                  option === "NO" &&
+                  "bg-[hsl(var(--status-declined))] hover:bg-[hsl(var(--status-declined))]/90",
+                status === option &&
+                  option === "MAYBE" &&
+                  "bg-[hsl(var(--status-tentative))] hover:bg-[hsl(var(--status-tentative))]/90 text-black"
               )}
             >
-              {option === "YES" && "Yes, I'll be there!"}
-              {option === "NO" && "Can't make it"}
-              {option === "MAYBE" && "Maybe"}
+              {option === "YES" && t("yes")}
+              {option === "NO" && t("no")}
+              {option === "MAYBE" && t("maybe")}
             </Button>
           ))}
         </div>
@@ -141,7 +149,7 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
 
       {status === "YES" && (
         <div className="space-y-2">
-          <Label htmlFor="guest-count">How many guests? (including you)</Label>
+          <Label htmlFor="guest-count">{t("guestCount")}</Label>
           <Select
             value={guestCount.toString()}
             onValueChange={(v) => setGuestCount(parseInt(v))}
@@ -163,7 +171,7 @@ export function RsvpForm({ publicId, existingRsvp }: RsvpFormProps) {
 
       <Button type="submit" disabled={isLoading || !name.trim()}>
         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        Submit RSVP
+        {t("submit")}
       </Button>
     </form>
   );
