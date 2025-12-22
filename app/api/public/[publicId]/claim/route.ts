@@ -109,11 +109,30 @@ export async function DELETE(request: Request, context: RouteContext) {
       );
     }
 
-    await db.itemClaim.delete({
-      where: { id: validated.claimId },
-    });
+    // If quantity is specified and less than the claim's quantity, reduce it
+    const quantityToRemove = validated.quantity ?? claim.quantity;
 
-    return NextResponse.json({ success: true });
+    if (quantityToRemove > claim.quantity) {
+      return NextResponse.json(
+        { error: `Cannot remove ${quantityToRemove}. Claim only has ${claim.quantity}.` },
+        { status: 400 }
+      );
+    }
+
+    if (quantityToRemove >= claim.quantity) {
+      // Remove the entire claim
+      await db.itemClaim.delete({
+        where: { id: validated.claimId },
+      });
+    } else {
+      // Reduce the claim quantity
+      await db.itemClaim.update({
+        where: { id: validated.claimId },
+        data: { quantity: claim.quantity - quantityToRemove },
+      });
+    }
+
+    return NextResponse.json({ success: true, removed: quantityToRemove });
   } catch (error) {
     console.error("Error removing claim:", error);
 

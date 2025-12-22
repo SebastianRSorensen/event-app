@@ -219,6 +219,24 @@
       "error": "Kunne ikke reservere",
       "unclaim": "Fjern reservasjon"
     },
+    "unclaim": {
+      "dialogTitle": "Fjern reservasjon for \"{itemName}\"",
+      "dialogDescription": "Velg hvem som skal få sin reservasjon fjernet og hvor mye.",
+      "selectGuest": "Fjern reservasjon fra",
+      "selectGuestPlaceholder": "Velg en gjest",
+      "selectGuestError": "Vennligst velg en gjest",
+      "currentClaim": "{name} tar med:",
+      "howMuch": "Hvor mye skal fjernes?",
+      "removeAll": "Fjern alt ({count})",
+      "removePartial": "Fjern et bestemt antall",
+      "quantityToRemove": "Antall å fjerne",
+      "maxRemove": "Maks: {count}",
+      "quantityError": "Bare {count} reservert",
+      "submit": "Fjern",
+      "success": "Reservasjon fjernet!",
+      "successDescription": "Fjernet {quantity} {itemName}.",
+      "error": "Kunne ikke fjerne reservasjon"
+    },
     "guestList": {
       "title": "Hvem kommer",
       "empty": "Ingen svar ennå",
@@ -238,6 +256,7 @@
     "items": {
       "title": "Hva skal tas med",
       "description": "Meld deg til å ta med noe! Klikk for å reservere.",
+      "removeClaim": "Fjern",
       "empty": {
         "title": "Ingen ting å ta med ennå",
         "description": "Verten har ikke lagt til noen ting"

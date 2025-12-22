@@ -1,9 +1,11 @@
 "use client";
 
-import { Package, Check } from "lucide-react";
+import { Package, Check, Minus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { cn, getAvatarColor, getInitials } from "@/lib/utils";
 import { ClaimItemDialog } from "./claim-item-dialog";
+import { UnclaimItemDialog } from "./unclaim-item-dialog";
 import { useTranslations } from "next-intl";
 import type { ItemWithClaims, Rsvp } from "@/types";
 
@@ -98,48 +100,68 @@ export function ItemListGuest({ items, publicId, rsvps }: ItemListGuestProps) {
 
                       {/* Claims list - consolidated by guest name */}
                       {item.claims.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
                           {(() => {
-                            // Consolidate claims by guest name
+                            // Consolidate claims by guest name, keeping claim IDs
                             const consolidatedClaims = item.claims.reduce(
                               (acc, claim) => {
                                 const existing = acc.find((c) => c.guestName === claim.guestName);
                                 if (existing) {
                                   existing.totalQuantity += claim.quantity;
+                                  existing.claims.push(claim);
                                 } else {
                                   acc.push({
                                     guestName: claim.guestName,
                                     totalQuantity: claim.quantity,
+                                    claims: [claim],
                                   });
                                 }
                                 return acc;
                               },
-                              [] as { guestName: string; totalQuantity: number }[]
+                              [] as { guestName: string; totalQuantity: number; claims: typeof item.claims }[]
                             );
 
-                            return consolidatedClaims.map((consolidated) => (
-                              <div
-                                key={consolidated.guestName}
-                                className="flex items-center gap-1.5 text-sm bg-background/80 rounded-full px-2 py-1 border"
-                              >
-                                <div
-                                  className={cn(
-                                    "h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0",
-                                    getAvatarColor(consolidated.guestName)
-                                  )}
+                            return (
+                              <>
+                                {consolidatedClaims.map((consolidated) => (
+                                  <div
+                                    key={consolidated.guestName}
+                                    className="flex items-center gap-1.5 text-sm bg-background/80 rounded-full px-2 py-1 border"
+                                  >
+                                    <div
+                                      className={cn(
+                                        "h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-medium shrink-0",
+                                        getAvatarColor(consolidated.guestName)
+                                      )}
+                                    >
+                                      {getInitials(consolidated.guestName)}
+                                    </div>
+                                    <span className="truncate max-w-24">
+                                      {consolidated.guestName}
+                                    </span>
+                                    {consolidated.totalQuantity > 1 && (
+                                      <span className="text-muted-foreground">
+                                        ×{consolidated.totalQuantity}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                                <UnclaimItemDialog
+                                  publicId={publicId}
+                                  itemName={item.name}
+                                  consolidatedClaims={consolidatedClaims}
                                 >
-                                  {getInitials(consolidated.guestName)}
-                                </div>
-                                <span className="truncate max-w-24">
-                                  {consolidated.guestName}
-                                </span>
-                                {consolidated.totalQuantity > 1 && (
-                                  <span className="text-muted-foreground">
-                                    ×{consolidated.totalQuantity}
-                                  </span>
-                                )}
-                              </div>
-                            ));
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="h-7 px-2 text-muted-foreground hover:text-destructive"
+                                  >
+                                    <Minus className="h-3 w-3 mr-1" />
+                                    {t("removeClaim")}
+                                  </Button>
+                                </UnclaimItemDialog>
+                              </>
+                            );
                           })()}
                         </div>
                       )}

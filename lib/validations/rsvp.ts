@@ -15,6 +15,7 @@ export const claimSchema = z.object({
 export const unclaimSchema = z.object({
   claimId: z.string().cuid({ message: "Invalid claim ID" }),
   guestName: z.string().min(1, "Name is required"),
+  quantity: z.number().int().min(1, "Quantity must be at least 1").optional(),
 });
 
 export type RsvpInput = z.infer<typeof rsvpSchema>;

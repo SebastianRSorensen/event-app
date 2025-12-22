@@ -219,6 +219,24 @@
       "error": "Failed to claim item",
       "unclaim": "Remove claim"
     },
+    "unclaim": {
+      "dialogTitle": "Remove claim for \"{itemName}\"",
+      "dialogDescription": "Select who should have their claim removed and how much.",
+      "selectGuest": "Remove claim from",
+      "selectGuestPlaceholder": "Select a guest",
+      "selectGuestError": "Please select a guest",
+      "currentClaim": "{name} is bringing:",
+      "howMuch": "How much to remove?",
+      "removeAll": "Remove all ({count})",
+      "removePartial": "Remove specific amount",
+      "quantityToRemove": "Quantity to remove",
+      "maxRemove": "Max: {count}",
+      "quantityError": "Only {count} claimed",
+      "submit": "Remove",
+      "success": "Claim removed!",
+      "successDescription": "Removed {quantity} {itemName}.",
+      "error": "Failed to remove claim"
+    },
     "guestList": {
       "title": "Who's Coming",
       "empty": "No RSVPs yet",
@@ -238,6 +256,7 @@
     "items": {
       "title": "What to Bring",
       "description": "Volunteer to bring something! Click to claim an item.",
+      "removeClaim": "Remove",
       "empty": {
         "title": "No items to bring yet",
         "description": "The host hasn't added any items"
