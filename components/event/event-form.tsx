@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 import {
   Form,
   FormControl,
@@ -138,7 +139,11 @@ export function EventForm({ defaultValues, eventId }: EventFormProps) {
             <FormItem>
               <FormLabel>Date & Time</FormLabel>
               <FormControl>
-                <Input type="datetime-local" {...field} />
+                <DateTimePicker
+                  value={field.value}
+                  onChange={field.onChange}
+                  placeholder="Pick a date and time"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
