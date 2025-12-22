@@ -1,46 +1,54 @@
-"use client";
+'use client';
 
-import { useState } from "react";
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
 
-type RaffleWidgetProps = {
+type ComponentNameProps = {
   // Add typed props coming from the server component
-  // initialRaffle?: Raffle;
+  // initialData?: DataType;
 };
 
-export default function RaffleWidget(props: RaffleWidgetProps) {
-  const [selectedLevel, setSelectedLevel] = useState<0 | 1 | 2 | 3 | null>(
-    null
-  );
+export function ComponentName({ /* props */ }: ComponentNameProps) {
+  // Access translations - use the same namespace pattern as server components
+  const t = useTranslations('Namespace.section');
+  
+  // For programmatic navigation, use the localized router
+  const router = useRouter();
+
+  // Client-side state
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleAction = async () => {
+    setIsLoading(true);
+    try {
+      // Perform action...
+      router.push('/destination');
+      router.refresh(); // Revalidate server data
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <section className="space-y-4">
       <header className="space-y-1">
         <h2 className="text-xl font-semibold tracking-tight">
-          Play Cascade Raffle
+          {t('title')}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Select a level to buy or resell according to the FIFO path rules.
+          {t('description')}
         </p>
       </header>
 
-      <div className="flex gap-2">
-        {[0, 1, 2, 3].map((level) => (
-          <button
-            key={level}
-            type="button"
-            onClick={() => setSelectedLevel(level as 0 | 1 | 2 | 3)}
-            className="rounded-md border px-3 py-2 text-sm"
-          >
-            Level {level}
-          </button>
-        ))}
-      </div>
-
-      {selectedLevel !== null && (
-        <p className="text-sm">
-          Selected level: <strong>L{selectedLevel}</strong>
-        </p>
-      )}
+      <button
+        type="button"
+        onClick={handleAction}
+        disabled={isLoading}
+        className="rounded-md border px-3 py-2 text-sm"
+      >
+        {isLoading ? t('loading') : t('action')}
+      </button>
     </section>
   );
 }

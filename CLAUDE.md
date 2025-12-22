@@ -8,6 +8,8 @@ This is an **Event Coordinator** web application built with Next.js. It allows h
 
 **Read `docs/DESIGN_SYSTEM.md` for colors, typography, spacing, and component patterns.**
 
+**Read `docs/INTERNATIONALIZATION.md` for i18n implementation with next-intl.**
+
 ---
 
 ## Design Principles
@@ -39,6 +41,7 @@ See `docs/DESIGN_SYSTEM.md` for complete color variables, typography scale, and 
 - **Database**: PostgreSQL with Prisma ORM
 - **Styling**: Tailwind CSS + shadcn/ui components
 - **Validation**: Zod
+- **i18n**: next-intl v4.x (English + Norwegian)
 
 ---
 
@@ -59,6 +62,9 @@ pnpm start            # Start production server
 
 # Linting
 pnpm lint             # Run ESLint
+
+# i18n
+pnpm i18n:validate    # Validate translation files
 ```
 
 ---
@@ -68,22 +74,92 @@ pnpm lint             # Run ESLint
 ```
 src/
 ├── app/                    # Next.js App Router (SERVER by default)
-│   ├── (auth)/             # Clerk auth pages (sign-in, sign-up)
-│   ├── (dashboard)/        # Protected routes (requires Clerk auth)
-│   ├── e/[publicId]/       # Public guest view (no auth)
-│   ├── api/                # Route handlers
-│   ├── layout.tsx          # Root layout (SERVER COMPONENT)
-│   └── page.tsx            # Landing page (SERVER COMPONENT)
+│   └── [locale]/           # All pages under locale segment
+│       ├── (auth)/         # Clerk auth pages (sign-in, sign-up)
+│       ├── (dashboard)/    # Protected routes (requires Clerk auth)
+│       ├── e/[publicId]/   # Public guest view (no auth)
+│       └── layout.tsx      # Root locale layout with NextIntlClientProvider
+│   └── api/                # API routes (outside locale segment)
 ├── components/             # React components
 │   ├── ui/                 # shadcn/ui components
 │   └── [feature]/          # Feature-specific client components
+├── i18n/                   # Internationalization config
+│   ├── routing.ts          # Locale routing configuration
+│   ├── request.ts          # Request-scoped i18n config
+│   └── navigation.ts       # Localized navigation helpers
 ├── lib/                    # Utilities and shared code
 │   ├── db.ts               # Prisma client singleton
 │   ├── utils.ts            # Helper functions
 │   └── validations/        # Zod schemas
+├── messages/               # Translation files
+│   ├── en.json             # English translations
+│   └── nb.json             # Norwegian translations
 ├── types/                  # TypeScript type definitions
-└── middleware.ts           # Clerk auth middleware
+└── proxy.ts                # Middleware for locale routing (Next.js 16+)
 ```
+
+---
+
+## Internationalization (i18n) Rules
+
+This project uses **next-intl v4.x** for internationalization. **All user-facing text must be translated.**
+
+### Supported Locales
+
+- `en` - English (default)
+- `nb` - Norwegian Bokmål
+
+### Key Rules
+
+1. **All pages under `[locale]` segment**: Routes are structured as `app/[locale]/...`
+
+2. **Always call `setRequestLocale(locale)`** at the start of every page/layout before using translations:
+   ```tsx
+   const { locale } = use(params);
+   setRequestLocale(locale);
+   const t = useTranslations('Namespace');
+   ```
+
+3. **Use `useTranslations(namespace)`** for accessing translations in both server and client components
+
+4. **Use navigation from `@/i18n/navigation`** instead of `next/link` and `next/navigation`:
+   ```tsx
+   import { Link, useRouter, redirect } from '@/i18n/navigation';
+   ```
+
+5. **Add keys to both translation files** when creating new text:
+   - `messages/en.json`
+   - `messages/nb.json`
+
+6. **Use ICU syntax for plurals and interpolation**:
+   ```json
+   {
+     "guests": "{count, plural, =0 {No guests} =1 {1 guest} other {# guests}}",
+     "hostedBy": "Hosted by {name}"
+   }
+   ```
+
+### Translation Namespace Convention
+
+Organize translations by feature:
+```json
+{
+  "Common": { ... },
+  "Navigation": { ... },
+  "Dashboard": { ... },
+  "Event": { "form": { ... }, "items": { ... } },
+  "Guest": { "rsvp": { ... }, "claim": { ... } }
+}
+```
+
+### Adding New Translations
+
+1. Add keys to both `messages/en.json` and `messages/nb.json`
+2. Use the translation in your component:
+   ```tsx
+   const t = useTranslations('Event.form');
+   return <label>{t('title')}</label>;
+   ```
 
 ---
 
@@ -97,15 +173,22 @@ src/
 - Fetch data directly in server components using `async/await`
 
 ```tsx
-// app/(dashboard)/dashboard/page.tsx - SERVER COMPONENT
+// app/[locale]/(dashboard)/dashboard/page.tsx - SERVER COMPONENT
 import { auth } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
 import { EventList } from "@/components/dashboard/event-list";
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ params }: Props) {
+  const { locale } = use(params);
+  setRequestLocale(locale);
+  
   const { userId } = await auth();
   if (!userId) redirect("/sign-in");
+
+  const t = useTranslations('Dashboard');
 
   // Fetch data on the server - no useEffect needed!
   const events = await db.event.findMany({
@@ -114,7 +197,12 @@ export default async function DashboardPage() {
   });
 
   // Pass data to client components as props
-  return <EventList events={events} />;
+  return (
+    <div>
+      <h1>{t('title')}</h1>
+      <EventList events={events} />
+    </div>
+  );
 }
 ```
 
@@ -127,6 +215,7 @@ Any component that uses React hooks, browser APIs, or handles interactive UI **m
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { EventCard } from "./event-card";
 import type { Event } from "@prisma/client";
 
@@ -135,8 +224,9 @@ interface EventListProps {
 }
 
 export function EventList({ events }: EventListProps) {
+  const t = useTranslations('Dashboard.eventCard');
   const [filter, setFilter] = useState<string>("");
-  // Client-side interactivity here
+  
   return (/* ... */);
 }
 ```
@@ -159,15 +249,15 @@ Choose the right strategy for each route:
 
 ```tsx
 // Static landing page - SSG
-// app/page.tsx
+// app/[locale]/page.tsx
 export const dynamic = "force-static";
 
 // Event list that changes often - SSR (default)
-// app/(dashboard)/dashboard/page.tsx
+// app/[locale]/(dashboard)/dashboard/page.tsx
 // No config needed, SSR is default for dynamic data
 
 // Public event page - ISR (revalidate every 60s)
-// app/e/[publicId]/page.tsx
+// app/[locale]/e/[publicId]/page.tsx
 export const revalidate = 60;
 ```
 
@@ -201,56 +291,6 @@ export async function POST(request: Request) {
 }
 ```
 
-**Caching control:**
-```tsx
-// Force dynamic (no cache)
-export const dynamic = "force-dynamic";
-
-// Or per-fetch:
-const data = await fetch(url, { cache: "no-store" });
-
-// Revalidate on interval
-export const revalidate = 60; // seconds
-```
-
-### 5. State Management Guidelines
-
-- **Local UI state**: Use `useState`, `useReducer` in client components
-- **Form state**: Use controlled components or React Hook Form
-- **Server state**: Fetch on server, pass as props - avoid client-side fetching for initial data
-- **Cross-component state**: Only add Zustand/Jotai when truly needed
-
-```tsx
-// Prefer: Server fetches, client receives props
-// page.tsx (server)
-const events = await db.event.findMany();
-return <EventList events={events} />;
-
-// Avoid: Client fetches on mount
-// component.tsx (client) - only for real-time updates
-useEffect(() => {
-  fetch("/api/events").then(/* ... */);
-}, []);
-```
-
-### 6. Performance Best Practices
-
-- Keep as much logic as possible in server components
-- Use `next/image` for all images with lazy loading
-- Use dynamic imports for heavy client components:
-
-```tsx
-import dynamic from "next/dynamic";
-
-const HeavyComponent = dynamic(
-  () => import("@/components/heavy-component"),
-  { loading: () => <Skeleton /> }
-);
-```
-
-- Avoid premature `useMemo`/`useCallback` - only optimize when needed
-- Use `loading.tsx` and `error.tsx` for suspense boundaries
-
 ---
 
 ## Coding Conventions
@@ -268,91 +308,6 @@ const HeavyComponent = dynamic(
 - Client components: Place in `components/[feature]/` with `"use client"`
 - Utilities: `kebab-case.ts` (e.g., `format-date.ts`)
 - Types: `kebab-case.ts` or colocate with related code
-
-### Component Structure
-
-```tsx
-// Server Component (no directive needed)
-interface EventDetailProps {
-  eventId: string;
-}
-
-export async function EventDetail({ eventId }: EventDetailProps) {
-  const event = await db.event.findUnique({ where: { id: eventId } });
-  return <div>{event?.title}</div>;
-}
-```
-
-```tsx
-// Client Component (requires "use client")
-"use client";
-
-import { useState } from "react";
-
-interface EventFormProps {
-  onSubmit: (data: EventData) => Promise<void>;
-}
-
-export function EventForm({ onSubmit }: EventFormProps) {
-  const [loading, setLoading] = useState(false);
-  // Interactive logic...
-}
-```
-
-### API Routes
-
-- Always validate input with Zod schemas
-- Return consistent response shapes
-- Use appropriate HTTP status codes
-- Check auth with Clerk's `auth()` helper for protected routes
-
-```tsx
-import { auth } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { createEventSchema } from "@/lib/validations/event";
-import { z } from "zod";
-
-export async function POST(request: Request) {
-  try {
-    const { userId } = await auth();
-    if (!userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const body = await request.json();
-    const validated = createEventSchema.parse(body);
-
-    const event = await db.event.create({
-      data: { ...validated, hostId: userId },
-    });
-
-    return NextResponse.json(event, { status: 201 });
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors }, { status: 400 });
-    }
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
-}
-```
-
-### Database (Prisma)
-
-- Use the singleton client from `@/lib/db`
-- Always include `onDelete: Cascade` for child relations
-- Use transactions for multi-step operations
-
-```tsx
-// lib/db.ts
-import { PrismaClient } from "@prisma/client";
-
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-
-export const db = globalForPrisma.prisma || new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
-```
 
 ### Styling
 
@@ -387,24 +342,6 @@ import { cn } from "@/lib/utils";
 - Host routes use `id` for lookups (with ownership verification)
 - Guest routes use `publicId` for lookups (no auth)
 
-### Item Claiming Logic
-
-```typescript
-// Calculate remaining quantity
-const totalClaimed = item.claims.reduce((sum, c) => sum + c.quantity, 0);
-const remaining = item.quantityNeeded - totalClaimed;
-
-// Validate new claim
-if (claimQuantity > remaining) {
-  throw new Error("Cannot claim more than remaining");
-}
-```
-
-### RSVP Upsert
-
-- Use Prisma's `upsert` with `@@unique([eventId, guestName])`
-- Guests can update their RSVP by submitting again with the same name
-
 ---
 
 ## Environment Variables
@@ -430,11 +367,14 @@ When implementing features, verify:
 - [ ] TypeScript compiles with no errors
 - [ ] Pages and layouts are server components (no `"use client"`)
 - [ ] Client logic is extracted to `components/**`
+- [ ] All user-facing text uses translations (no hardcoded strings)
+- [ ] Translation keys exist in both `en.json` and `nb.json`
+- [ ] Pages call `setRequestLocale(locale)` before translations
+- [ ] Navigation uses `@/i18n/navigation` helpers
 - [ ] Protected routes redirect unauthenticated users
 - [ ] Public routes work without auth
 - [ ] Form validation shows errors correctly
 - [ ] API returns appropriate status codes
-- [ ] Database operations use transactions where needed
 - [ ] UI is responsive on mobile
 - [ ] Loading states are shown during async operations
 - [ ] Error states are handled gracefully
@@ -445,6 +385,7 @@ When implementing features, verify:
 
 - [Next.js App Router Docs](https://nextjs.org/docs/app)
 - [React Server Components](https://nextjs.org/docs/app/building-your-application/rendering/server-components)
+- [next-intl Documentation](https://next-intl.dev/docs/getting-started/app-router)
 - [Clerk Next.js Quickstart](https://clerk.com/docs/quickstarts/nextjs)
 - [Prisma with Next.js](https://www.prisma.io/docs/guides/nextjs)
 - [shadcn/ui Components](https://ui.shadcn.com/docs/components)

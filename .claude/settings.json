@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/settings.json",
+  "project": {
+    "name": "Event Coordinator",
+    "description": "Event coordination app with Next.js, i18n, and Clerk auth"
+  },
+  "skills": {
+    "always_use": [
+      "nextjs-architecture"
+    ],
+    "priority": [
+      "nextjs-architecture",
+      "frontend-design"
+    ]
+  },
+  "instructions": {
+    "planning": [
+      "Always consult .claude/skills/nextjs-architecture/SKILL.md before implementing any feature",
+      "Ensure all user-facing text uses translations via next-intl",
+      "Follow the server/client component separation rules",
+      "Check docs/INTERNATIONALIZATION.md for i18n patterns"
+    ],
+    "implementation": [
+      "Never add 'use client' to page.tsx or layout.tsx files",
+      "Always call setRequestLocale(locale) before useTranslations in pages",
+      "Use navigation helpers from @/i18n/navigation instead of next/link",
+      "Add translation keys to both en.json and nb.json",
+      "Follow patterns in docs/DESIGN_SYSTEM.md for styling"
+    ],
+    "review": [
+      "Verify all text is translated (no hardcoded strings)",
+      "Check server/client component boundaries",
+      "Ensure proper locale handling in all pages"
+    ]
+  }
+}
