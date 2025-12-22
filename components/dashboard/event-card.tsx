@@ -39,8 +39,8 @@ export function EventCard({ event }: EventCardProps) {
   return (
     <Card className="overflow-hidden hover:shadow-md transition-shadow group">
       <CardHeader className="pb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1 min-w-0">
+        <div className="flex items-start justify-between gap-3 overflow-hidden">
+          <div className="space-y-1 min-w-0 flex-1">
             <CardTitle className="text-lg font-semibold line-clamp-1 group-hover:text-primary transition-colors">
               {event.title}
             </CardTitle>
@@ -58,21 +58,21 @@ export function EventCard({ event }: EventCardProps) {
               </CardDescription>
             )}
           </div>
-          <div className="flex flex-col items-end gap-1.5 shrink-0">
-            <Badge variant="secondary" className="flex items-center gap-1">
-              <Users className="h-3 w-3" />
-              {t("card.guests", { count: totalGuests })}
+          <div className="flex flex-col items-end gap-1.5 shrink-0 max-w-[40%]">
+            <Badge variant="secondary" className="flex items-center gap-1 truncate max-w-full">
+              <Users className="h-3 w-3 shrink-0" />
+              <span className="truncate">{t("card.guests", { count: totalGuests })}</span>
             </Badge>
             {isUpcoming && !isPast && (
               <Badge
                 variant="outline"
-                className="text-xs bg-[hsl(var(--status-tentative-muted))] text-[hsl(var(--status-tentative-muted-foreground))] border-[hsl(var(--status-tentative))]"
+                className="text-xs truncate max-w-full bg-[hsl(var(--status-tentative-muted))] text-[hsl(var(--status-tentative-muted-foreground))] border-[hsl(var(--status-tentative))]"
               >
                 {getStatusLabel()}
               </Badge>
             )}
             {isPast && (
-              <Badge variant="outline" className="text-xs text-muted-foreground">
+              <Badge variant="outline" className="text-xs text-muted-foreground truncate max-w-full">
                 {t("status.past")}
               </Badge>
             )}
