@@ -1,7 +1,8 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { useState } from "react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { Calendar, MapPin, Users, Trash2 } from "lucide-react";
 import {
   Card,
   CardHeader,
@@ -9,10 +10,19 @@ import {
   CardDescription,
   CardFooter,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatEventDate, formatEventTime, getDaysUntil } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 import type { EventWithRsvps } from "@/types";
 
 interface EventCardProps {
@@ -21,6 +31,31 @@ interface EventCardProps {
 
 export function EventCard({ event }: EventCardProps) {
   const t = useTranslations("Event");
+  const tCommon = useTranslations("Common");
+  const router = useRouter();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/events/${event.id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete event");
+      }
+
+      toast.success(t("delete.success"));
+      setShowDeleteDialog(false);
+      router.refresh();
+    } catch {
+      toast.error(tCommon("error"));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const confirmed = event.rsvps.filter((r) => r.status === "YES");
   const confirmedCount = confirmed.length;
@@ -84,10 +119,50 @@ export function EventCard({ event }: EventCardProps) {
         <div className="text-xs text-muted-foreground">
           {t("card.rsvps", { count: confirmedCount })}
         </div>
-        <Button variant="ghost" size="sm" asChild>
-          <Link href={`/events/${event.id}`}>{t("card.viewDetails")}</Link>
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowDeleteDialog(true);
+            }}
+            aria-label={t("delete.title")}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={`/events/${event.id}`}>{t("card.viewDetails")}</Link>
+          </Button>
+        </div>
       </CardFooter>
+
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("delete.title")}</DialogTitle>
+            <DialogDescription>{t("delete.confirm")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setShowDeleteDialog(false)}
+              disabled={isDeleting}
+            >
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={isDeleting}
+            >
+              {isDeleting ? tCommon("loading") : tCommon("delete")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
